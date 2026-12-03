@@ -68,7 +68,6 @@ export function initRunNowDialog(config) {
   function resetResults() {
     if (summaryAlert) {
       summaryAlert.innerHTML = '';
-      summaryAlert.open = false;
       setVisible(summaryAlert, false);
     }
     if (stdoutOutput) {
@@ -106,7 +105,6 @@ export function initRunNowDialog(config) {
 
       summaryAlert.variant = data.status === 'success' ? 'success' : 'danger';
       summaryAlert.innerHTML = buildSummary(data);
-      summaryAlert.open = true;
       setVisible(summaryAlert, true);
 
       stdoutOutput.textContent = data.output || 'No stdout.';
@@ -119,7 +117,6 @@ export function initRunNowDialog(config) {
     } catch (error) {
       summaryAlert.variant = 'danger';
       summaryAlert.innerHTML = `Execution failed: ${error.message}`;
-      summaryAlert.open = true;
       setVisible(summaryAlert, true);
       stdoutOutput.textContent = '';
       stderrOutput.textContent = '';
@@ -138,13 +135,13 @@ export function initRunNowDialog(config) {
   openButton?.addEventListener('click', () => {
     resetResults();
     showConfigureView();
-    dialog.show();
+    dialog.open = true;
   });
 
   executeButton?.addEventListener('click', executeRun);
   rerunButton?.addEventListener('click', executeRun);
   backButton?.addEventListener('click', showConfigureView);
   closeButtons.forEach((button) => {
-    button.addEventListener('click', () => dialog.hide());
+    button.addEventListener('click', () => dialog.open = false);
   });
 }

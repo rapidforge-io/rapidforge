@@ -8,20 +8,17 @@ import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { SortableContext } from "@dnd-kit/sortable";
 import { MarkdownContainer } from "./MarkdownContainer";
 import {
-  SlColorPicker,
-  SlButton,
-  SlInput,
-  SlDivider,
-  SlDropdown,
-  SlMenu,
-  SlMenuItem,
-  SlButtonGroup,
-  SlIcon,
-  SlIconButton,
-  SlSelect,
-  SlOption,
-  SlRange,
-} from "@shoelace-style/shoelace/dist/react";
+  WaColorPicker,
+  WaButton,
+  WaInput,
+  WaDivider,
+  WaDropdown,
+  WaButtonGroup,
+  WaIcon,
+  WaSelect,
+  WaOption,
+  WaSlider,
+} from "@awesome.me/webawesome/dist/react";
 import AutocompleteInput from "./AutocompleteInput";
 
 
@@ -155,16 +152,16 @@ function Size(handlePropOnChange, value) {
   return (
     <div className="is-flex is-flex-direction-column is-align-items-flex-start">
       <p className="prop-label">{`${capitalize(key)} px`}</p>
-      <SlInput
+      <WaInput
         type="number"
-        size={"small"}
-        onSlChange={(e) => {
+        size={"s"}
+        onChange={(e) => {
           const val = e.currentTarget.value || "12px";
           const updatedObj = { [key]: `${val}px` };
           handlePropOnChange("style", updatedObj);
         }}
         value={value[key].replace("px", "")}
-      ></SlInput>
+      ></WaInput>
     </div>
   );
 }
@@ -174,12 +171,12 @@ function WidthAdjuster(handlePropOnChange, value) {
 
   return (
     <div className="is-flex is-flex-direction-column is-align-items-flex-start">
-      <SlRange
+      <WaSlider
        label={capitalize(key)}
        value={value[key].replace("%", "")}
        min={0}
        max={100}
-       onSlChange={(e) => handlePropOnChange("style", { [key]: `${e.target.value}%` })}
+       onChange={(e) => handlePropOnChange("style", { [key]: `${e.target.value}%` })}
 
        />
     </div>
@@ -195,19 +192,19 @@ function ContentAligner(handlePropOnChange, classes: string) {
   return (
     <div className="is-flex is-flex-direction-column is-align-items-flex-start">
       <p className="prop-label">Item Alignment</p>
-      <SlButtonGroup label="Alignment">
-        <SlButton size="small" onClick={() => handleAlignmentChange('is-align-items-flex-start')}>
+      <WaButtonGroup label="Alignment">
+        <WaButton size="s" onClick={() => handleAlignmentChange('is-align-items-flex-start')}>
           Left
-        </SlButton>
+        </WaButton>
 
-        <SlButton size="small" onClick={() => handleAlignmentChange('is-align-items-center')}>
+        <WaButton size="s" onClick={() => handleAlignmentChange('is-align-items-center')}>
           Center
-        </SlButton>
+        </WaButton>
 
-        <SlButton size="small" onClick={() => handleAlignmentChange("is-align-items-flex-end")}>
+        <WaButton size="s" onClick={() => handleAlignmentChange("is-align-items-flex-end")}>
           Right
-        </SlButton>
-      </SlButtonGroup>
+        </WaButton>
+      </WaButtonGroup>
     </div>
   );
 }
@@ -222,19 +219,19 @@ function TextAligner(handlePropOnChange, _) {
   return (
     <div className="is-flex is-flex-direction-column is-align-items-flex-start">
       <p className="prop-label">Text Align</p>
-      <SlButtonGroup label="Alignment">
-        <SlButton size="small" onClick={() => handleAlignmentChange("left")}>
+      <WaButtonGroup label="Alignment">
+        <WaButton size="s" onClick={() => handleAlignmentChange("left")}>
           Left
-        </SlButton>
+        </WaButton>
 
-        <SlButton size="small" onClick={() => handleAlignmentChange("center")}>
+        <WaButton size="s" onClick={() => handleAlignmentChange("center")}>
           Center
-        </SlButton>
+        </WaButton>
 
-        <SlButton size="small" onClick={() => handleAlignmentChange("right")}>
+        <WaButton size="s" onClick={() => handleAlignmentChange("right")}>
           Right
-        </SlButton>
-      </SlButtonGroup>
+        </WaButton>
+      </WaButtonGroup>
     </div>
   );
 };
@@ -264,13 +261,13 @@ function ColorPicker(handlePropOnChange, value) {
         </div>
         <div className="field-body">
           <div className="is-flex is-align-items-center">
-           <SlButton onClick={resetColor} size="small" className="mr-1">Reset </SlButton>
-            <SlColorPicker
-              size="small"
+           <WaButton onClick={resetColor} size="s" className="mr-1">Reset </WaButton>
+            <WaColorPicker
+              size="s"
               label="Select a color"
-              onSlChange={onChange}
+              onChange={onChange}
               value={value[key]}
-            ></SlColorPicker>
+            ></WaColorPicker>
           </div>
         </div>
       </div>
@@ -311,31 +308,31 @@ function KeyValueTable(prop) {
       </div>
       {data.map((item, index) => (
         <div className="kv-table-row" key={index}>
-          <SlInput
-            size="small"
+          <WaInput
+            size="s"
             value={item.key}
             placeholder="key"
-            onSlInput={(e) => handleChange(index, "key", e.target.value)}
+            onInput={(e) => handleChange(index, "key", e.target.value)}
           />
-          <SlInput
-            size="small"
+          <WaInput
+            size="s"
             placeholder="value"
             value={item.value}
-            onSlInput={(e) => handleChange(index, "value", e.target.value)}
+            onInput={(e) => handleChange(index, "value", e.target.value)}
           />
-          <SlIconButton
-            name="dash-lg"
-            label="Remove"
+          <WaButton
             onClick={() => handleRemoveRow(index)}
             style={{ fontSize: '14px' }}
-          />
+          >
+            <WaIcon name="dash-lg" label="Remove" />
+          </WaButton>
         </div>
       ))}
       <div className="kv-table-add">
-        <SlButton size="small" onClick={handleAddRow}>
-          <SlIcon slot="prefix" name="plus-lg"></SlIcon>
+        <WaButton size="s" onClick={handleAddRow}>
+          <WaIcon slot="start" name="plus-lg"></WaIcon>
           Add row
-        </SlButton>
+        </WaButton>
       </div>
     </div>
   );
@@ -372,14 +369,14 @@ export function DeleteButton(_handlePropOnChange, _value) {
 
   return (
     <div className="field">
-      <SlButton
+      <WaButton
         variant="danger"
-        size="small"
+        size="s"
         onClick={() => handleDelete(activeItem?.id)}
       >
-        <SlIcon slot="prefix" name="trash"></SlIcon>
+        <WaIcon slot="start" name="trash"></WaIcon>
         Delete
-      </SlButton>
+      </WaButton>
     </div>
   );
 }
@@ -413,11 +410,11 @@ export function InputPropEditorHelper(handlePropOnChange, value, key) {
   return (
     <div className="is-flex is-flex-direction-column">
       <p className="prop-label">{capitalize(key)}</p>
-      <SlInput
+      <WaInput
         value={value}
-        size={"small"}
+        size={"s"}
         style={{ width: '100%' }}
-        onSlInput={(e) => handlePropOnChange(key, e.currentTarget.value)}
+        onInput={(e) => handlePropOnChange(key, e.currentTarget.value)}
       />
     </div>
   );
@@ -425,19 +422,19 @@ export function InputPropEditorHelper(handlePropOnChange, value, key) {
 
 export function ButtonTypePropEditor(handlePropOnChange, value) {
   return (
-    <SlSelect
+    <WaSelect
       label="Button Type"
 
-      size="small"
+      size="s"
       value={value}
       // defaultValue={"submit"}
-      onSlChange={(e) => {
+      onChange={(e) => {
         handlePropOnChange("type", e.target.value)
       } }
     >
-      <SlOption value="button">button</SlOption>
-      <SlOption value="submit">submit</SlOption>
-    </SlSelect>
+      <WaOption value="button">button</WaOption>
+      <WaOption value="submit">submit</WaOption>
+    </WaSelect>
   );
 }
 
@@ -673,7 +670,7 @@ export function DividerComponent(props) {
       currentParent={currentParent}
       componentName={componentName}
     >
-      <SlDivider />
+      <WaDivider />
     </BaseSortable>
   ) : (
     <BaseDrag id={id} onCanvas={onCanvas} componentName={componentName}>
@@ -685,10 +682,10 @@ export function DividerComponent(props) {
 export function ComponentHelper(name: string, iconClass: string) {
   return (
     <div className="component-item">
-      <SlButton variant="default" size="small" style={{ width: '100%'}} >
-        <SlIcon slot="prefix" name={iconClass}></SlIcon>
+      <WaButton size="s" style={{ width: '100%'}} >
+        <WaIcon slot="start" name={iconClass}></WaIcon>
         {name}
-      </SlButton>
+      </WaButton>
     </div>
   );
 }
@@ -871,18 +868,18 @@ export function GridComponent(props) {
       componentName={componentName}
     >
       <div className="component-item">
-        <SlButton variant="default" size="small" style={{ width: "50%" }}>
-          <SlIcon slot="prefix" name={"grid-3x3"}></SlIcon>
+        <WaButton size="s" style={{ width: "50%" }}>
+          <WaIcon slot="start" name={"grid-3x3"}></WaIcon>
           Grid
-        </SlButton>
-          <SlInput
+        </WaButton>
+          <WaInput
             type="number"
-            size="small"
+            size="s"
             max={10}
             value={`${columnsCount}`}
             style={{ width: "30%" }}
-            onSlInput={(e) => setColumnsCount(e.currentTarget.value)}
-          ></SlInput>
+            onInput={(e) => setColumnsCount(e.currentTarget.value)}
+          ></WaInput>
       </div>
     </BaseDrag>
   ) : (

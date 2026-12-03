@@ -947,13 +947,12 @@ func eventsDetailHandler(store *models.Store) gin.HandlerFunc {
 			return
 		}
 
-		tmpl := `<div class="container">
-		            <div id="payload">
-					  <sl-textarea style="font-family: monospace; width: 100%;" label="Logs" readonly value={{.Logs}}></sl-textarea>
-                      <sl-divider></sl-divider>
-					  <div style="font-family: monospace; font-size:1.2em;">Args</div>
-                      <div id="args"></div>
-		        	</div>
+		tmpl := `<div class="rf-field-stack">
+					  <wa-textarea label="Logs" readonly value={{.Logs}} rows="6"></wa-textarea>
+					  <div class="rf-event-args">
+					    <p class="rf-event-args__label">Args</p>
+					    <div id="args" class="rf-event-args__body"></div>
+					  </div>
 		        </div>
                <script>
                   new JsonViewer({
@@ -1106,15 +1105,15 @@ func blocksListHandler(store *models.Store) gin.HandlerFunc {
 			message := "Blocks are used to group entities together."
 
 			tmpl := `<div class="is-flex is-align-items-center is-justify-content-center">
-                    <sl-alert open>
+                    <wa-callout>
 					  <div >
-					  <sl-icon slot="icon" name="info-circle"></sl-icon>
+					  <wa-icon slot="icon" name="info-circle"></wa-icon>
 					   {{.Message}}
 					  </div>
                       <div class="is-flex is-justify-content-center">
- 			            <sl-button size="medium" variant="primary" hx-post="/blocks/create">Create Block</sl-button>
+ 			            <wa-button size="m" variant="brand" hx-post="/blocks/create">Create Block</wa-button>
                       </div>
-                    </sl-alert>
+                    </wa-callout>
                     </div>`
 
 			outputHtml, err := utils.GenerateHTML(tmpl, map[string]any{"Message": message, "Type": utils.BlockEntity})
@@ -1160,15 +1159,15 @@ func blocksSearchHandler(store *models.Store) gin.HandlerFunc {
 			message := "No blocks found for the given search query."
 
 			tmpl := `<div class="is-flex is-align-items-center is-justify-content-center">
-                    <sl-alert open>
+                    <wa-callout>
 					  <div >
-					  <sl-icon slot="icon" name="info-circle"></sl-icon>
+					  <wa-icon slot="icon" name="info-circle"></wa-icon>
 					   {{.Message}}
 					  </div>
                       <div class="is-flex is-justify-content-center">
- 			            <sl-button size="medium" variant="primary" hx-post="/blocks/create">Create Block</sl-button>
+ 			            <wa-button size="m" variant="brand" hx-post="/blocks/create">Create Block</wa-button>
                       </div>
-                    </sl-alert>
+                    </wa-callout>
                     </div>`
 
 			outputHtml, err := utils.GenerateHTML(tmpl, map[string]any{"Message": message, "Type": utils.BlockEntity})
@@ -1326,15 +1325,15 @@ func getBlockEntitiesHandler(store *models.Store) gin.HandlerFunc {
 			}
 
 			tmpl := `<div class="is-flex is-align-items-center is-justify-content-center">
-                    <sl-alert open>
+                    <wa-callout>
                       <div >
-                      <sl-icon slot="icon" name="info-circle"></sl-icon>
+                      <wa-icon slot="icon" name="info-circle"></wa-icon>
 					   {{.Message}}
                       </div>
                       <div class="is-flex is-justify-content-center">
-	                    <sl-button variant="primary" hx-post="/{{.Type}}/create" hx-vals='{"blockId": "{{.ID}}" }'> Create</sl-button>
+	                    <wa-button variant="brand" hx-post="/{{.Type}}/create" hx-vals='{"blockId": "{{.ID}}" }'> Create</wa-button>
                       </div>
-                    </sl-alert>
+                    </wa-callout>
                     </div>`
 
 			linkType := ""

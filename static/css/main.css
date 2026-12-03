@@ -25,13 +25,13 @@
    height: 80%;
  }
 
-.rf-editor-tabs sl-tab-panel::part(base):active {
+.rf-editor-tabs wa-tab-panel::part(base):active {
   display: flex !important;
   flex-direction: column;
 }
 
 /* Also target non-active state if needed */
-.rf-editor-tabs sl-tab-panel::part(base) {
+.rf-editor-tabs wa-tab-panel::part(base) {
   display: flex !important;
   flex-direction: column;
 }
@@ -114,14 +114,14 @@
   border-left-color: #111 !important; /* adjust for light theme */
 }
 
-.sl-theme-dark .cm-editor .cm-cursor {
+.wa-dark .cm-editor .cm-cursor {
   border-left-color: #fff !important; /* adjust for dark theme */
 }
 
 .cm-editor .cm-content {
   caret-color: #111 !important;
 }
-.sl-theme-dark .cm-editor .cm-content {
+.wa-dark .cm-editor .cm-content {
   caret-color: #fff !important;
 }
 
@@ -161,8 +161,8 @@
   height: 100%;
   max-height: 100%;
   min-height: 0;
-  border-left: 1px solid var(--sl-color-neutral-200);
-  background: var(--sl-color-neutral-0);
+  border-left: 1px solid var(--wa-color-surface-border);
+  background: var(--wa-color-surface-default);
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
@@ -183,8 +183,8 @@
 }
 
 .rf-code-helper__eyebrow {
-  color: var(--sl-color-neutral-500);
-  font-size: var(--sl-font-size-small);
+  color: var(--wa-color-text-quiet);
+  font-size: var(--wa-font-size-s);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -219,19 +219,19 @@
   overflow: visible;
 }
 
-.rf-code-helper__tabs sl-tab-panel {
+.rf-code-helper__tabs wa-tab-panel {
   display: none;
   min-height: 0;
 }
 
-.rf-code-helper__tabs sl-tab-panel[active] {
+.rf-code-helper__tabs wa-tab-panel[active] {
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
   overflow: visible;
 }
 
-.rf-code-helper__tabs sl-tab-panel[active]::part(base) {
+.rf-code-helper__tabs wa-tab-panel[active]::part(base) {
   min-height: 0;
   display: flex;
   flex: 1 1 auto;
@@ -260,9 +260,9 @@
 
 .rf-code-helper__section-title,
 .rf-code-helper__group-title {
-  font-size: var(--sl-font-size-small);
-  font-weight: var(--sl-font-weight-semibold);
-  color: var(--sl-color-neutral-700);
+  font-size: var(--wa-font-size-s);
+  font-weight: var(--wa-font-weight-semibold);
+  color: var(--wa-color-text-normal);
 }
 
 .rf-code-helper__card {
@@ -270,14 +270,14 @@
   flex-direction: column;
   gap: 0.7rem;
   padding: 0.85rem;
-  border: 1px solid var(--sl-color-neutral-200);
-  border-radius: var(--sl-border-radius-large);
-  background: var(--sl-color-neutral-0);
+  border: 1px solid var(--wa-color-surface-border);
+  border-radius: var(--wa-border-radius-l);
+  background: var(--wa-color-surface-raised);
 }
 
 .rf-code-helper__card.is-active {
-  border-color: var(--sl-color-primary-400);
-  box-shadow: 0 0 0 1px var(--sl-color-primary-200);
+  border-color: var(--wa-color-brand-fill-loud);
+  box-shadow: 0 0 0 1px var(--wa-color-brand-fill-quiet);
 }
 
 .rf-code-helper__card-head {
@@ -287,42 +287,29 @@
 }
 
 .rf-code-helper__card-title {
-  font-weight: var(--sl-font-weight-semibold);
+  font-weight: var(--wa-font-weight-semibold);
 }
 
 .rf-code-helper__card-summary,
 .rf-code-helper__empty-state {
-  color: var(--sl-color-neutral-600);
+  color: var(--wa-color-text-quiet);
   line-height: 1.5;
 }
 
 .rf-code-helper__snippet {
   margin: 0;
   padding: 0.75rem;
-  border-radius: var(--sl-border-radius-medium);
-  background: var(--sl-color-neutral-50);
-  border: 1px solid var(--sl-color-neutral-200);
+  border-radius: var(--wa-border-radius-m);
+  color: var(--wa-color-text-normal);
+  background: var(--wa-color-surface-lowered);
+  border: 1px solid var(--wa-color-surface-border);
+  font-family: var(--wa-font-family-code);
   font-size: 0.86rem;
   overflow: auto;
   white-space: pre-wrap;
 }
 
-.sl-theme-dark .rf-code-helper__section-title,
-.sl-theme-dark .rf-code-helper__group-title {
-  color: var(--sl-color-neutral-300);
-}
-
-.sl-theme-dark .rf-code-helper__card-summary,
-.sl-theme-dark .rf-code-helper__empty-state,
-.sl-theme-dark .rf-code-helper__eyebrow {
-  color: var(--sl-color-neutral-400);
-}
-
-.sl-theme-dark .rf-code-helper__snippet {
-  background: var(--sl-color-neutral-100);
-}
-
-.rf-run-now-dialog::part(panel) {
+.rf-run-now-dialog::part(dialog) {
   max-height: 90vh;
 }
 
@@ -373,18 +360,18 @@
 }
 
 .rf-run-now-output-title {
-  font-size: var(--sl-font-size-small);
-  font-weight: var(--sl-font-weight-semibold);
-  color: var(--sl-color-neutral-700);
+  font-size: var(--wa-font-size-s);
+  font-weight: var(--wa-font-weight-semibold);
+  color: var(--wa-color-neutral-30);
 }
 
 .rf-run-now-output-panel {
   min-height: 160px;
   max-height: 38vh;
   overflow: auto;
-  background: var(--sl-color-neutral-50);
-  border: 1px solid var(--sl-color-neutral-200);
-  border-radius: var(--sl-border-radius-medium);
+  background: var(--wa-color-neutral-95);
+  border: 1px solid var(--wa-color-neutral-80);
+  border-radius: var(--wa-border-radius-m);
   padding: 0.85rem 1rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   font-size: 0.9rem;
@@ -392,13 +379,13 @@
   word-break: break-word;
 }
 
-.sl-theme-dark .rf-run-now-output-title {
-  color: var(--sl-color-neutral-300);
+.wa-dark .rf-run-now-output-title {
+  color: var(--wa-color-neutral-70);
 }
 
-.sl-theme-dark .rf-run-now-output-panel {
-  background: var(--sl-color-neutral-100);
-  border-color: var(--sl-color-neutral-200);
+.wa-dark .rf-run-now-output-panel {
+  background: var(--wa-color-neutral-90);
+  border-color: var(--wa-color-neutral-80);
 }
 
 @media (max-width: 768px) {
@@ -412,8 +399,8 @@
     justify-content: stretch;
   }
 
-  .rf-run-now-actions-right sl-button,
-  .rf-run-now-actions sl-button {
+  .rf-run-now-actions-right wa-button,
+  .rf-run-now-actions wa-button {
     flex: 1 1 auto;
   }
 
@@ -489,4 +476,219 @@
 [data-theme="dark"] #sidebar {
     background-color: #343a40;
     /* Dark mode background color */
+}
+
+/* --- Web Awesome size calibration -------------------------------------------
+   Shoelace 2 shipped form controls at 2.5rem (medium) / 1.875rem (small).
+   Web Awesome's are ~43px / ~38px, which reads as "everything got bigger".
+   Pin the control height back to the old values. Unlayered author CSS beats
+   WA's cascade layers, so no !important is needed. */
+/* Shared with the page builder: see static/css/webawesome-base.css for the
+   form-control heights, button text sizes, icon-button geometry, badge gap and
+   tab-panel padding. */
+
+/* Neutral/default buttons: surface background with a visible border, like
+   Shoelace's default button. WA paints the "loud" neutral fill instead, which
+   becomes a light pill in dark mode. (WA reflects variant/appearance defaults
+   onto the host, hence the attribute-list selectors.) */
+wa-button:is([variant='neutral'], :not([variant])):is([appearance='accent'], :not([appearance])):not(:state(icon-button))::part(button) {
+  background-color: var(--wa-color-surface-raised);
+  border-color: var(--wa-color-neutral-border-normal);
+  color: var(--wa-color-text-normal);
+}
+wa-button:is([variant='neutral'], :not([variant])):is([appearance='accent'], :not([appearance])):not(:state(icon-button)):hover::part(button) {
+  background-color: color-mix(in oklab, var(--wa-color-surface-raised), var(--wa-color-text-normal) 12%);
+}
+
+/* Bulma's colour helpers are light-only (its [data-theme=dark] block never
+   applies here), so the entry counter stayed a near-white pill in dark mode.
+   Colour it from the Web Awesome tokens, with a text shade that still passes
+   AA on the quiet fill (brand-on-quiet is only 4.1:1 at 12px). */
+.tag.is-info.is-light {
+  background-color: var(--wa-color-brand-fill-quiet);
+  color: var(--wa-color-brand-40);
+}
+
+.wa-dark .tag.is-info.is-light {
+  color: var(--wa-color-brand-70);
+}
+
+/* The tooltip colours are inverted against the page (light bubble in the light
+   theme), and the same inverted pair was inherited in dark mode, which put a
+   near-white bubble over a dark UI. Keep it on the dark surface with a border. */
+.wa-dark {
+  --wa-tooltip-background-color: var(--wa-color-surface-raised);
+  --wa-tooltip-content-color: var(--wa-color-text-normal);
+  --wa-tooltip-border-color: var(--wa-color-surface-border);
+}
+
+/* --- User and credential cards --------------------------------------------
+   Web Awesome controls carry no margin of their own, so stacked fields in these
+   cards sat flush against each other. Constrain the form column to a readable
+   measure and give the stack vertical rhythm. */
+.rf-card-body {
+  max-width: 44rem;
+}
+
+.rf-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.rf-card-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.rf-field-stack > * + * {
+  margin-top: 0.75rem;
+}
+
+/* Web Awesome's native.css renders headings in its own family at bold, which
+   made the page titles read heavier and wider than the rest of the UI. */
+:where(h1, h2, h3, h4, h5, h6) {
+  font-family: inherit;
+}
+
+/* --- cURL command generator dialog -----------------------------------------
+   A label/input/action triplet per header row, plus a result block that reads
+   like code. WA controls carry no margin, so the stack class supplies the
+   vertical rhythm (same one used by the user and credential cards). */
+.rf-curl h4 {
+  margin: 0 0 0.5rem;
+  font-size: var(--wa-font-size-s);
+  font-weight: var(--wa-font-weight-semibold);
+}
+
+.rf-header-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.rf-header-row wa-input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.rf-header-row + .rf-header-row {
+  margin-top: 0.75rem;
+}
+
+.rf-header-add {
+  margin-top: 0.75rem;
+}
+
+.rf-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.rf-curl-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.rf-curl-output {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.rf-curl-output code {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0.5rem 0.75rem;
+  font-family: var(--wa-font-family-code);
+  font-size: var(--wa-font-size-xs);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--wa-color-text-normal);
+  background-color: var(--wa-color-surface-lowered);
+  border: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+  border-radius: var(--wa-border-radius-m);
+}
+
+/* --- Event log table -------------------------------------------------------
+   Was a Bulma `.columns` grid per row, which overlapped rows by 4px (negative
+   gutters) and had no separators, so long lists were hard to track across the
+   full width. A CSS grid keeps the header and rows on the same tracks. */
+.rf-events__row {
+  display: grid;
+  /* Content sits in a compact left cluster; the action column takes the rest and
+     right-aligns, so the status/type/date stay next to each other to scan. */
+  grid-template-columns: 6rem 12rem 12rem 1fr;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--wa-color-surface-border);
+}
+
+.rf-events__row > :last-child {
+  justify-self: end;
+}
+
+/* The action sits far right on wide screens; hovering keeps the row identified. */
+.rf-events__row:not(.rf-events__row--head):hover {
+  background-color: var(--wa-color-surface-lowered);
+}
+
+.rf-events__row--head {
+  padding-top: 0;
+  color: var(--wa-color-text-quiet);
+  font-size: var(--wa-font-size-s);
+  font-weight: var(--wa-font-weight-semibold);
+}
+
+.rf-events__meta {
+  color: var(--wa-color-text-quiet);
+}
+
+.rf-events__time {
+  font-variant-numeric: tabular-nums;
+}
+
+.rf-events__empty {
+  padding: 2rem 0.75rem;
+  color: var(--wa-color-text-quiet);
+}
+
+.rf-events__pager {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 0.75rem 0;
+}
+
+.rf-events__page {
+  color: var(--wa-color-text-quiet);
+  font-size: var(--wa-font-size-s);
+}
+
+/* Event details dialog: the Args block is data, so give it the same code-block
+   treatment as the cURL output instead of a bare monospace heading. */
+.rf-event-args__label {
+  margin: 0 0 0.5rem;
+  font-size: var(--wa-font-size-s);
+  font-weight: var(--wa-font-weight-semibold);
+}
+
+.rf-event-args__body {
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  font-family: var(--wa-font-family-code);
+  font-size: var(--wa-font-size-xs);
+  line-height: 1.6;
+  overflow: auto;
+  color: var(--wa-color-text-normal);
+  background-color: var(--wa-color-surface-lowered);
+  border: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+  border-radius: var(--wa-border-radius-m);
 }

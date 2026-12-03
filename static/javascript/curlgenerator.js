@@ -1,12 +1,13 @@
 const curlGeneratorDialog = document.getElementById('curlGenerator');
 const urlInput = document.getElementById('url');
-       urlInput.addEventListener('sl-blur', function () {
+       urlInput.addEventListener('blur', function () {
            urlInput.reportValidity();
        })
 
 document.addEventListener('DOMContentLoaded', () => {
     const addHeaderBtn = document.getElementById('add-header');
     const headersSection = document.getElementById('headers-section');
+    const headerRows = document.getElementById('header-rows');
     const generateCurlBtn = document.getElementById('generate-curl');
     const curlOutput = document.getElementById('curl-output');
     const contentTypeDropdown = document.getElementById('content-type');
@@ -19,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const urlInput = document.getElementById('url');
 
 
-    contentTypeDropdown.addEventListener('sl-change', () => {
+    contentTypeDropdown.addEventListener('change', () => {
         if (contentTypeDropdown.value === 'custom') {
             customContentTypeInput.style.display = 'block';
         } else {
@@ -29,14 +30,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     addHeaderBtn.addEventListener('click', () => {
         const headerRow = document.createElement('div');
-        headerRow.classList.add('header-row');
+        headerRow.className = 'header-row rf-header-row';
         headerRow.innerHTML = `
-      <div class="is-flex mb-10" style="gap: 10px;">
-        <sl-input size="small" label="Header Name" class="header-name"></sl-input>
-        <sl-input size="small" label="Header Value" class="header-value"></sl-input>
-        <sl-button size="small" variant="danger" class="pt-5 remove-header">Remove</sl-button>
-      </div>`;
-        headersSection.append(headerRow, addHeaderBtn);
+        <wa-input size="s" label="Header Name" class="header-name"></wa-input>
+        <wa-input size="s" label="Header Value" class="header-value"></wa-input>
+        <wa-button size="s" variant="danger" class="remove-header">Remove</wa-button>`;
+        headerRows.append(headerRow);
 
         headerRow.querySelector('.remove-header').addEventListener('click', () => {
             headerRow.remove();
@@ -45,7 +44,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     generateCurlBtn.addEventListener('click', () => {
         const method = document.getElementById('method').value;
-        const url = document.getElementById('url').value;
+        // wa-input returns null for an unset value, which used to end up as the
+        // literal string "null" in the generated command.
+        const url = document.getElementById('url').value || '';
         const body = document.getElementById('request-body').value;
         const verbose = document.getElementById('verbose').checked;
         const insecure = document.getElementById('insecure').checked;
@@ -112,8 +113,8 @@ document.addEventListener('DOMContentLoaded', () => {
         customContentTypeInput.value = '';
         customContentTypeInput.style.display = 'none';
 
-        const headerRows = document.querySelectorAll('.header-row');
-        headerRows.forEach((headerRow, index) => {
+        const rows = document.querySelectorAll('.header-row');
+        rows.forEach((headerRow, index) => {
           if (index > 0) {
             headerRow.remove();
           } else {

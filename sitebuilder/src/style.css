@@ -304,7 +304,7 @@ body {
   border-bottom: none;
 }
 
-.prop-section sl-input {
+.prop-section wa-input {
   width: 100%;
 }
 
@@ -329,7 +329,7 @@ body {
   opacity: 0.4;
 }
 
-.props-empty-state sl-icon {
+.props-empty-state wa-icon {
   font-size: 26px;
 }
 
@@ -582,14 +582,14 @@ body {
 
 /* ─── Code editor tab panels: chain height to CodeMirror ─── */
 /* 67px = builder-container top offset, 55px = tab nav bar height */
-sl-tab-panel[name="css"],
-sl-tab-panel[name="js"] {
+wa-tab-panel[name="css"],
+wa-tab-panel[name="js"] {
   height: calc(100vh - 122px);
   overflow: hidden;
 }
 
-sl-tab-panel[name="css"]::part(base),
-sl-tab-panel[name="js"]::part(base) {
+wa-tab-panel[name="css"]::part(base),
+wa-tab-panel[name="js"]::part(base) {
   height: 100%;
   padding: 0;
   overflow: hidden;
@@ -617,11 +617,24 @@ sl-tab-panel[name="js"]::part(base) {
   gap: 6px;
 }
 
-.kv-table-row sl-input {
+.kv-table-row wa-input {
   flex: 1;
   min-width: 0;
 }
 
 .kv-table-add {
   margin-top: 6px;
+}
+
+/* ─── Web Awesome neutral buttons ────────────────────────────────────────────
+   WA's neutral variant paints the "loud" neutral fill, which is a grey pill
+   with dark text in the dark theme. Use the builder's own surface colours. */
+wa-button:is([variant='neutral'], :not([variant])):is([appearance='accent'], :not([appearance])):not(:state(icon-button))::part(button) {
+  background-color: var(--secondary-bg-color);
+  border-color: color-mix(in oklab, var(--text-color) 22%, transparent);
+  color: var(--text-color);
+}
+
+wa-button:is([variant='neutral'], :not([variant])):is([appearance='accent'], :not([appearance])):not(:state(icon-button)):hover::part(button) {
+  background-color: color-mix(in oklab, var(--secondary-bg-color), var(--text-color) 12%);
 }

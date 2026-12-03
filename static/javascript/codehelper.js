@@ -66,19 +66,19 @@ function buildBadgeMarkup(item, context, programType) {
 
   languages.forEach((lang) => {
     if (lang) {
-      badges.push(`<sl-badge pill variant="${lang === programType ? 'primary' : 'neutral'}">${escapeHtml(displayProgramLabel(lang))}</sl-badge>`);
+      badges.push(`<wa-badge pill variant="${lang === programType ? 'brand' : 'neutral'}">${escapeHtml(displayProgramLabel(lang))}</wa-badge>`);
     }
   });
 
   contexts.forEach((ctx) => {
     if (ctx && ctx !== 'all') {
       const available = ctx === context;
-      badges.push(`<sl-badge pill variant="${available ? 'success' : 'warning'}">${escapeHtml(slugLabel(ctx))}</sl-badge>`);
+      badges.push(`<wa-badge pill variant="${available ? 'success' : 'warning'}">${escapeHtml(slugLabel(ctx))}</wa-badge>`);
     }
   });
 
   if (!itemMatchesContext(item, context)) {
-    badges.push('<sl-badge pill variant="warning">Unavailable here</sl-badge>');
+    badges.push('<wa-badge pill variant="warning">Unavailable here</wa-badge>');
   }
 
   return badges.join('');
@@ -176,9 +176,9 @@ export function initCodeHelper({
   let currentDocSourceId = null;
 
   function renderGlobalBadges() {
-    const contextBadge = `<sl-badge pill variant="primary">${escapeHtml(slugLabel(context))}</sl-badge>`;
-    const languageBadge = `<sl-badge pill variant="success">${escapeHtml(displayProgramLabel(currentProgramType))}</sl-badge>`;
-    const wordBadge = `<sl-badge pill variant="neutral">${customWords.length} env vars</sl-badge>`;
+    const contextBadge = `<wa-badge pill variant="brand">${escapeHtml(slugLabel(context))}</wa-badge>`;
+    const languageBadge = `<wa-badge pill variant="success">${escapeHtml(displayProgramLabel(currentProgramType))}</wa-badge>`;
+    const wordBadge = `<wa-badge pill variant="neutral">${customWords.length} env vars</wa-badge>`;
     badgesContainer.innerHTML = `${contextBadge}${languageBadge}${wordBadge}`;
   }
 
@@ -187,8 +187,8 @@ export function initCodeHelper({
     const snippet = getSnippetForProgram(item, currentProgramType);
 
     if (snippet) {
-      actions.push(`<sl-button size="small" variant="primary" data-helper-action="insert" data-item-id="${escapeHtml(item.id)}">Insert snippet</sl-button>`);
-      actions.push(`<sl-button size="small" variant="default" data-helper-action="copy" data-copy-value="${escapeHtml(snippet)}">Copy example</sl-button>`);
+      actions.push(`<wa-button size="s" variant="brand" data-helper-action="insert" data-item-id="${escapeHtml(item.id)}">Insert snippet</wa-button>`);
+      actions.push(`<wa-button size="s" data-helper-action="copy" data-copy-value="${escapeHtml(snippet)}">Copy example</wa-button>`);
     }
 
     return actions.join('');
@@ -306,11 +306,11 @@ export function initCodeHelper({
               <div class="rf-code-helper__card-summary">${escapeHtml(source.description || '')}</div>
             </div>
             <div class="rf-code-helper__card-badges">
-              <sl-badge pill variant="neutral">New tab</sl-badge>
+              <wa-badge pill variant="neutral">New tab</wa-badge>
             </div>
           </div>
           <div class="rf-code-helper__card-actions">
-            <sl-button size="small" variant="default" data-helper-action="source" data-source-id="${escapeHtml(source.id)}">${actionLabel}</sl-button>
+            <wa-button size="s" data-helper-action="source" data-source-id="${escapeHtml(source.id)}">${actionLabel}</wa-button>
           </div>
         </article>
       `;
@@ -323,7 +323,7 @@ export function initCodeHelper({
       return;
     }
 
-    const tab = tabs.querySelector(`sl-tab[panel="${panelName}"]`);
+    const tab = tabs.querySelector(`wa-tab[panel="${panelName}"]`);
     tab?.click();
   }
 
@@ -388,7 +388,7 @@ export function initCodeHelper({
     element.addEventListener('click', closeDrawer);
   });
 
-  searchInput.addEventListener('sl-input', () => {
+  searchInput.addEventListener('input', () => {
     if (searchInput.value?.trim()) {
       showTab('search');
     }

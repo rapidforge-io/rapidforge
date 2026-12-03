@@ -1,37 +1,40 @@
 {{define "user_cards.html"}}
-<div  style="overflow-y: auto; height: 60vh;">
+<!-- Cards grow with the page; #contentId is the single scroller. -->
+<div>
 {{range $index, $user := .Users}}
-  <sl-details class="mb-2">
+  <wa-details class="mb-2">
     <div slot="summary" style="width: 100%;">
       <div class="is-flex is-align-items-center">{{ defaultString ($user.Username) "No Name" }}</div>
     </div>
-    <div>
-      <h3>Edit User</h3>
-      <sl-button size="small" hx-get="/users/{{$user.Username}}/reset_login" hx-target="#alert" hx-target-error="#alert">Reset Login Retries</sl-button>
-      <sl-divider></sl-divider>
-      <form id="userConfig{{$index}}" hx-post="/users/{{$user.ID}}/edit" hx-include="#userConfig{{$index}} *[name]" hx-target="#alert" hx-target-error="#alert" hx-swap="innerHTML">
+    <div class="rf-card-body">
+      <div class="rf-card-header">
+        <h3>Edit User</h3>
+        <wa-button size="s" hx-get="/users/{{$user.Username}}/reset_login" hx-target="#alert" hx-target-error="#alert">Reset Login Retries</wa-button>
+      </div>
+      <wa-divider></wa-divider>
+      <form id="userConfig{{$index}}" class="rf-field-stack" hx-post="/users/{{$user.ID}}/edit" hx-include="#userConfig{{$index}} *[name]" hx-target="#alert" hx-target-error="#alert" hx-swap="innerHTML">
         <div>
-          <sl-input label="Username" name="username" value="{{$user.Username}}" readonly size="small"></sl-input>
+          <wa-input label="Username" name="username" value="{{$user.Username}}" readonly size="s"></wa-input>
         </div>
         <div>
-          <sl-input label="Email" type="email" name="email" value="{{$user.Email.String}}" size="small"></sl-input>
+          <wa-input label="Email" type="email" name="email" value="{{$user.Email.String}}" size="s"></wa-input>
         </div>
         <div>
-          <sl-input type="password" label="password" minlength="8" maxlength="30" name="password" id="password" size="small" password-toggle></sl-input>
+          <wa-input type="password" label="Password" minlength="8" maxlength="30" name="password" size="s" password-toggle></wa-input>
         </div>
         <div>
-          <sl-select size="small" name="role" label="Role" value={{if eq $user.Role "user"}}"user"{{else}}"admin"{{end}}>
-            <sl-option value="user">User</sl-option>
-            <sl-option value="admin">Admin</sl-option>
-          </sl-select>
+          <wa-select size="s" name="role" label="Role" value={{if eq $user.Role "user"}}"user"{{else}}"admin"{{end}}>
+            <wa-option value="user">User</wa-option>
+            <wa-option value="admin">Admin</wa-option>
+          </wa-select>
         </div>
-        <div class="mt-2">
-          <sl-button type="submit" size="small" variant="primary">Update</sl-button>
-          <sl-button size="small" variant="danger" hx-confirm="Are you sure you want to delete {{$user.Username}}?" hx-delete="/users/{{$user.ID}}/edit" hx-target="#alert" hx-swap="innerHTML">Delete</sl-button>
+        <div>
+          <wa-button type="submit" size="s" variant="brand">Update</wa-button>
+          <wa-button size="s" variant="danger" hx-confirm="Are you sure you want to delete {{$user.Username}}?" hx-delete="/users/{{$user.ID}}/edit" hx-target="#alert" hx-swap="innerHTML">Delete</wa-button>
         </div>
       </form>
     </div>
-  </sl-details>
+  </wa-details>
 {{end}}
 </div>
 {{end}}

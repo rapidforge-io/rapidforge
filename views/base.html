@@ -1,6 +1,6 @@
 <!-- templates/base.html -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="wa-theme-shoelace wa-palette-shoelace wa-light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,17 +20,18 @@
     <!-- Stylesheets -->
     <link rel="stylesheet" href="/static/css/main.css" />
     <link rel="icon" type="image/x-icon" href="/static/img/rf.svg" />
+    <!-- Web Awesome, served from static/vendor for air-gapped installs -->
     <link
       rel="stylesheet"
-      id="light-theme"
-      href="/static/css/shoelace.2.16.0.light.css"
+      href="/static/vendor/webawesome/3.15.0/styles/webawesome.css"
     />
+    <!-- The wa-theme-shoelace / wa-palette-shoelace classes only work when
+         this stylesheet is loaded; it is the closest match to the old theme. -->
     <link
       rel="stylesheet"
-      id="dark-theme"
-      href="/static/css/shoelace.2.16.0.dark.css"
-      onload="document.documentElement.classList.add('sl-theme-dark');"
+      href="/static/vendor/webawesome/3.15.0/styles/themes/shoelace.css"
     />
+    <link rel="stylesheet" href="/static/css/webawesome-base.css" />
     <link rel="stylesheet" href="/static/css/bulma.1.0.0.min.css" />
     <link rel="stylesheet" href="/static/css/xterm5.5.0.css" />
     <link rel="stylesheet" href="/static/css/tabulator.min.css" />
@@ -42,32 +43,35 @@
       }
     </style>
 
-    <!-- Shoelace and Components -->
-    <script type="module" src="/static/javascript/shoelace-autoloader.2.16.0.js"></script>
-    <script type="module" src="/static/javascript/components/alert/alert.js"></script>
+    <!-- Web Awesome components (autoloader) and vendored icon path -->
+    <script type="module" src="/static/javascript/webawesome-init.js"></script>
+    <script
+      type="module"
+      src="/static/vendor/webawesome/3.15.0/webawesome.loader.js"
+    ></script>
   </head>
 
   <body hx-ext="response-targets">
     <!-- Feedback Dialog -->
-    <sl-dialog label="Feedback" id="feedbackDialog">
+    <wa-dialog label="Feedback" id="feedbackDialog">
       <div id="feedbackResponse" class="mb-2"></div>
 
-      <sl-textarea
+      <wa-textarea
         name="feedback"
         id="feedbackComment"
-        help-text="Please tell us what you think. Let us know if you encounter any issues"
-      ></sl-textarea>
+        hint="Please tell us what you think. Let us know if you encounter any issues"
+      ></wa-textarea>
 
-      <sl-button
+      <wa-button
         slot="footer"
-        variant="primary"
+        variant="brand"
         hx-include="#feedbackComment"
         hx-target="#feedbackResponse"
         hx-post="/feedback"
       >
         Send
-      </sl-button>
-    </sl-dialog>
+      </wa-button>
+    </wa-dialog>
 
     <!-- Navbar -->
     {{ template "navbar.html" . }}
@@ -82,9 +86,10 @@
     <script src="/static/javascript/jsonviewer.3.4.1.js"></script>
     <script src="/static/javascript/htmx.2.0.1.js"></script>
     <script src="/static/javascript/htmx-response-targets.2.0.0.js"></script>
+    <script src="/static/javascript/notify.js"></script>
     <script src="/static/javascript/theme.js"></script>
     <script>
-      themeSwitch.addEventListener('sl-change', function (event) {
+      themeSwitch.addEventListener('change', function (event) {
       const value = event.target.value;
        setTheme(value);
        document.getElementById('sidebar').offsetHeight;
@@ -105,7 +110,7 @@
           }
         } else {
           const radioGroup = document.getElementById('entityRadioGroup');
-          const selectedButton = radioGroup.querySelector('sl-radio-button[checked]');
+          const selectedButton = radioGroup.querySelector('wa-radio[checked]');
           if (selectedButton) {
             selectedButton.click();
           }

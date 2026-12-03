@@ -1,0 +1,65 @@
+/* Web Awesome size calibration, shared by the RapidForge app and the page
+   builder. Geometry and type only — no palette colours, so both apps keep
+   their own theming. Loaded unlayered, so it beats WA's cascade layers.
+   Values come from Shoelace 2, which both UIs were designed against:
+   form controls 2.5rem / 1.875rem / 1.5rem / 3.125rem, button text one
+   font-size step below WA's, tabs padded 1rem vertically. */
+
+:is(wa-input, wa-select, wa-button, wa-radio[appearance='button']) {
+  --wa-form-control-height: 2.5rem;
+}
+
+:is(wa-input, wa-select, wa-button, wa-radio[appearance='button'])[size='s'],
+:is(wa-input, wa-select, wa-button, wa-radio[appearance='button'])[size='small'] {
+  --wa-form-control-height: 1.875rem;
+}
+
+:is(wa-input, wa-select, wa-button, wa-radio[appearance='button'])[size='xs'] {
+  --wa-form-control-height: 1.5rem;
+}
+
+:is(wa-input, wa-select, wa-button, wa-radio[appearance='button'])[size='l'],
+:is(wa-input, wa-select, wa-button, wa-radio[appearance='button'])[size='large'] {
+  --wa-form-control-height: 3.125rem;
+}
+
+wa-button::part(button) {
+  font-size: var(--wa-font-size-s);
+}
+
+wa-button[size='s']::part(button),
+wa-button[size='small']::part(button) {
+  font-size: var(--wa-font-size-xs);
+}
+
+wa-button[size='l']::part(button),
+wa-button[size='large']::part(button) {
+  font-size: var(--wa-font-size-m);
+}
+
+/* Shoelace's icon buttons were bare 32x32 targets; WA draws a boxed 40x40. */
+wa-button:state(icon-button) {
+  --wa-form-control-height: 2rem;
+}
+
+wa-button:is([variant='neutral'], :not([variant])):state(icon-button)::part(button) {
+  background-color: transparent;
+  border-color: transparent;
+  /* WA gives the neutral variant a dark "on loud" text colour, which is
+     invisible once the loud fill is gone. Follow the surrounding text. */
+  color: inherit;
+  font-size: var(--wa-font-size-m);
+  padding-inline: 0.25rem;
+}
+
+wa-button:is([variant='neutral'], :not([variant])):state(icon-button):hover::part(button) {
+  background-color: color-mix(in oklab, currentColor 12%, transparent);
+}
+
+wa-badge + wa-badge {
+  margin-left: 0.375rem;
+}
+
+wa-tab-panel {
+  --padding: var(--wa-space-m) 0;
+}

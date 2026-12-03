@@ -16,16 +16,16 @@ export class MappingManager {
     newRow.style.marginBottom = "0";
     newRow.innerHTML = `
       <div class="column is-5">
-        <sl-input size="small" name="exitCode[]" type="number" label="Exit Code" placeholder="Enter exit code" required></sl-input>
+        <wa-input size="s" name="exitCode[]" type="number" label="Exit Code" placeholder="Enter exit code" required></wa-input>
       </div>
       <div class="column is-5">
-        <sl-input size="small" name="httpResponseCode[]" type="number" label="HTTP Response Code" placeholder="Enter HTTP code" required></sl-input>
+        <wa-input size="s" name="httpResponseCode[]" type="number" label="HTTP Response Code" placeholder="Enter HTTP code" required></wa-input>
       </div>
       <div class="column is-2 pb-4">
-        <sl-button type="button" variant="danger" size="small" onclick="deleteRow(this)">
-          <sl-icon slot="prefix" name="dash-circle"></sl-icon>
+        <wa-button type="button" variant="danger" size="s" onclick="deleteRow(this)">
+          <wa-icon slot="start" name="dash-circle"></wa-icon>
           Remove
-        </sl-button>
+        </wa-button>
       </div>
     `;
     this.container.appendChild(newRow);
@@ -40,7 +40,7 @@ export class MappingManager {
 
   updateRemoveButtons() {
     const rows = this.container.querySelectorAll(".columns");
-    const removeButtons = this.container.querySelectorAll("sl-button[variant='danger']");
+    const removeButtons = this.container.querySelectorAll("wa-button[variant='danger']");
 
     removeButtons.forEach(button => {
       button.style.display = rows.length === 1 ? "none" : "";

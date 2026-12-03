@@ -1,0 +1,5 @@
+webawesome 3.15.0
+  source: npm @awesome.me/webawesome@3.15.0
+  tarball sha256: f049602d526e1a2059b788ca8d1406c5bed93b0a4bc3b599b3f03ab5782f28da
+  contains: dist-cdn/{webawesome.loader.js,webawesome.js,chunks,components,styles,utilities,events,translations,assets/grammars}
+  icons: bootstrap-icons 1.13.1 (MIT) -> icons/solid/*.svg

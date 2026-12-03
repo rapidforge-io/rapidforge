@@ -8,53 +8,53 @@
   </div>
 
   {{if .newToken}}
-  <sl-alert variant="success" open class="mb-4">
-    <sl-icon slot="icon" name="check2-circle"></sl-icon>
+  <wa-callout variant="success" class="mb-4">
+    <wa-icon slot="icon" name="check2-circle"></wa-icon>
     <strong>Copy this token now. It will not be shown again.</strong>
-    <sl-input class="mt-2" value="{{.newToken}}" readonly>
-      <sl-button slot="suffix" onclick="navigator.clipboard.writeText('{{.newToken}}')">
-        <sl-icon name="copy"></sl-icon>
-      </sl-button>
-    </sl-input>
-  </sl-alert>
+    <wa-input class="mt-2" value="{{.newToken}}" readonly>
+      <wa-button slot="end" onclick="navigator.clipboard.writeText('{{.newToken}}')">
+        <wa-icon name="copy"></wa-icon>
+      </wa-button>
+    </wa-input>
+  </wa-callout>
   {{end}}
 
   <div class="columns">
     <div class="column is-half">
-      <sl-card style="width: 100%">
+      <wa-card style="width: 100%">
         <h2 class="title is-5">Create Token</h2>
         <form method="POST" action="/settings/mcp/tokens">
-          <sl-input name="name" label="Token name" value="AI tool"></sl-input>
+          <wa-input name="name" label="Token name" value="AI tool"></wa-input>
 
           <div class="mt-4 mb-2">
             <strong>Scopes</strong>
           </div>
           {{range .scopes}}
           <div class="mb-2">
-            <sl-checkbox name="scopes" value="{{.}}" checked>{{.}}</sl-checkbox>
+            <wa-checkbox name="scopes" value="{{.}}" checked>{{.}}</wa-checkbox>
           </div>
           {{end}}
 
-          <sl-button class="mt-4" type="submit" variant="primary">
-            <sl-icon slot="prefix" name="key"></sl-icon>
+          <wa-button class="mt-4" type="submit" variant="brand">
+            <wa-icon slot="start" name="key"></wa-icon>
             Create MCP Token
-          </sl-button>
+          </wa-button>
         </form>
-      </sl-card>
+      </wa-card>
     </div>
 
     <div class="column is-half">
-      <sl-card style="width: 100%">
+      <wa-card style="width: 100%">
         <h2 class="title is-5">Connection</h2>
         <p class="mb-2">Remote MCP endpoint</p>
-        <sl-input value="{{.baseUrl}}/mcp" readonly>
-          <sl-button slot="suffix" onclick="navigator.clipboard.writeText('{{.baseUrl}}/mcp')">
-            <sl-icon name="copy"></sl-icon>
-          </sl-button>
-        </sl-input>
+        <wa-input value="{{.baseUrl}}/mcp" readonly>
+          <wa-button slot="end" onclick="navigator.clipboard.writeText('{{.baseUrl}}/mcp')">
+            <wa-icon name="copy"></wa-icon>
+          </wa-button>
+        </wa-input>
 
         <p class="mt-4 mb-2">Example configuration</p>
-        <sl-textarea resize="auto" rows="9" readonly value='{
+        <wa-textarea resize="auto" rows="9" readonly value='{
   "mcpServers": {
     "rapidforge": {
       "url": "{{.baseUrl}}/mcp",
@@ -63,12 +63,12 @@
       }
     }
   }
-}'></sl-textarea>
-      </sl-card>
+}'></wa-textarea>
+      </wa-card>
     </div>
   </div>
 
-  <sl-card style="width: 100%" class="mt-4">
+  <wa-card style="width: 100%" class="mt-4">
     <h2 class="title is-5">Tokens</h2>
     <table class="table is-fullwidth">
       <thead>
@@ -94,10 +94,10 @@
           <td>
             {{if not .RevokedAt.Valid}}
             <form method="POST" action="/settings/mcp/tokens/{{.ID}}/revoke">
-              <sl-button size="small" variant="danger" type="submit">
-                <sl-icon slot="prefix" name="x-circle"></sl-icon>
+              <wa-button size="s" variant="danger" type="submit">
+                <wa-icon slot="start" name="x-circle"></wa-icon>
                 Revoke
-              </sl-button>
+              </wa-button>
             </form>
             {{end}}
           </td>
@@ -109,6 +109,6 @@
         {{end}}
       </tbody>
     </table>
-  </sl-card>
+  </wa-card>
 </div>
 {{end}}

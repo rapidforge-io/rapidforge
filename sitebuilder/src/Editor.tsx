@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import {
   classMap,
 } from "./Components";
-import { SlIcon } from "@shoelace-style/shoelace/dist/react";
+import { WaIcon } from "@awesome.me/webawesome/dist/react";
 
 
 export const ComponentPanel = (props) => {
@@ -15,7 +15,7 @@ export const ComponentPanel = (props) => {
   return (
     <aside className={`leftAside ${isVisible ? "show" : ""}`}>
       <button className="menuLeftbtn" onClick={toggleVisibility}>
-        <SlIcon name="arrow-right"></SlIcon>
+        <WaIcon name="arrow-right"></WaIcon>
       </button>
       <div className="components-panel-header">
         <p className="props-panel-title">Components</p>

@@ -201,7 +201,14 @@ func setupRoutes(r *gin.Engine, store *models.Store, staticFS embed.FS) {
 		cacheKey := config.Get().FECacheBuster
 		c.Request.URL.Path = "static" + c.Param("filepath")
 
-		c.Writer.Header().Set("Cache-Control", "public, max-age=3600")
+		// Hashed frontend bundles and the versioned vendor tree never change in
+		// place, so they can be cached. Everything else (main.css, app js) is
+		// revalidated so a rebuilt binary is picked up without a hard reload.
+		if strings.HasPrefix(c.Param("filepath"), "/assets/") || strings.HasPrefix(c.Param("filepath"), "/vendor/") {
+			c.Writer.Header().Set("Cache-Control", "public, max-age=3600")
+		} else {
+			c.Writer.Header().Set("Cache-Control", "no-cache")
+		}
 		c.Writer.Header().Set("ETag", cacheKey)
 
 		if match := c.GetHeader("If-None-Match"); match == cacheKey {

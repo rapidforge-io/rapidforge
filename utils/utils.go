@@ -27,7 +27,7 @@ type AlertType string
 
 // Define constants for allowed values
 const (
-	Info    AlertType = "primary"
+	Info    AlertType = "brand"
 	Success AlertType = "success"
 	Error   AlertType = "danger"
 	Warning AlertType = "warning"
@@ -82,11 +82,13 @@ func PrintBanner(viewsFS embed.FS, data any) {
 }
 
 func AlertBox(messageType AlertType, message string) string {
+	// wa-callout has no open/closable/duration, so notify.js removes anything
+	// marked data-autodismiss (see static/javascript/notify.js).
 	alertTemplate := `
 	    <div class="m-2">
-        <sl-alert variant={{.messageType}} open closable duration="2000">
+        <wa-callout variant={{.messageType}} data-autodismiss="2000">
         	{{.message}}
-        </sl-alert>
+        </wa-callout>
 		</div>`
 	t, _ := template.New("alertBox").Parse(alertTemplate)
 

@@ -4,123 +4,120 @@
 <div class="mb-4">
   <div class="is-flex is-align-items-start is-justify-content-space-between">
     <div class="is-flex is-align-items-baseline">
-      <sl-icon-button
-        name="arrow-left"
-        id="backButton"
-        label="Blocks"
-        href="/blocks/{{.webhook.BlockID}}"
-        aria-label="Go back to Blocks"
-      ></sl-icon-button>
+      <wa-button id="backButton" href="/blocks/{{.webhook.BlockID}}"><wa-icon name="arrow-left" label="Blocks"></wa-icon></wa-button>
       {{ template "editableTitle" .editableComponentParams }}
     </div>
-    <sl-button id="copyCurlBtn" size="small" variant="default" style="margin-top: 0.5rem;">
-      <sl-icon slot="prefix" name="terminal"></sl-icon>
+    <wa-button id="copyCurlBtn" size="s" style="margin-top: 0.5rem;">
+      <wa-icon slot="start" name="terminal"></wa-icon>
       Copy as cURL
-    </sl-button>
+    </wa-button>
   </div>
 </div>
 
-<sl-dialog label="cURL Command Generator" id="curlGenerator" style="--width: 550px;">
-  <div>
-    <sl-select size="small" label="HTTP Method" id="method" value="GET">
-      <sl-option value="GET">GET</sl-option>
-      <sl-option value="POST">POST</sl-option>
-      <sl-option value="PUT">PUT</sl-option>
-      <sl-option value="DELETE">DELETE</sl-option>
-      <sl-option value="PATCH">PATCH</sl-option>
-    </sl-select>
+<wa-dialog label="cURL Command Generator" id="curlGenerator" style="--width: 550px;">
+  <div class="rf-field-stack rf-curl">
+    <wa-select size="s" label="HTTP Method" id="method" value="GET">
+      <wa-option value="GET">GET</wa-option>
+      <wa-option value="POST">POST</wa-option>
+      <wa-option value="PUT">PUT</wa-option>
+      <wa-option value="DELETE">DELETE</wa-option>
+      <wa-option value="PATCH">PATCH</wa-option>
+    </wa-select>
 
-    <sl-input
-      clearable
-      size="small"
+    <wa-input
+      with-clear
+      size="s"
       type="url"
       label="Request URL"
       id="url"
       placeholder="https://example.com/api"
-    ></sl-input>
+    ></wa-input>
 
-    <sl-select size="small" label="Content-Type" id="content-type">
-      <sl-option value="application/json">application/json</sl-option>
-      <sl-option value="application/x-www-form-urlencoded">application/x-www-form-urlencoded</sl-option>
-      <sl-option value="text/plain">text/plain</sl-option>
-      <sl-option value="custom">Custom</sl-option>
-    </sl-select>
+    <wa-select size="s" label="Content-Type" id="content-type">
+      <wa-option value="application/json">application/json</wa-option>
+      <wa-option value="application/x-www-form-urlencoded">application/x-www-form-urlencoded</wa-option>
+      <wa-option value="text/plain">text/plain</wa-option>
+      <wa-option value="custom">Custom</wa-option>
+    </wa-select>
 
-    <sl-input size="small" label="Custom Content-Type" id="custom-content-type" style="display: none;"></sl-input>
+    <wa-input size="s" label="Custom Content-Type" id="custom-content-type" style="display: none;"></wa-input>
 
     <div id="headers-section">
-      <h4 class="mt-2">Headers</h4>
-      <div class="is-flex mb-10 header-row" style="gap: 10px;">
-        <sl-input size="small" label="Header Name" class="header-name"></sl-input>
-        <sl-input size="small" label="Header Value" class="header-value"></sl-input>
-        <sl-button size="small" variant="danger" class="pt-5 remove-header">Remove</sl-button>
+      <h4>Headers</h4>
+      <div id="header-rows">
+        <div class="header-row rf-header-row">
+          <wa-input size="s" label="Header Name" class="header-name"></wa-input>
+          <wa-input size="s" label="Header Value" class="header-value"></wa-input>
+          <wa-button size="s" variant="danger" class="remove-header">Remove</wa-button>
+        </div>
       </div>
-
-      <div class="mt-2 mb-2">
-        <sl-button size="small" id="add-header" variant="primary">Add Header</sl-button>
+      <div class="rf-header-add">
+        <wa-button size="s" id="add-header" variant="brand">Add Header</wa-button>
       </div>
     </div>
 
-    <sl-textarea size="small" label="Body (for POST/PUT)" id="request-body" rows="4" clearable></sl-textarea>
+    <wa-textarea size="s" label="Body (for POST/PUT)" id="request-body" rows="4"></wa-textarea>
 
-    <sl-checkbox id="verbose">Verbose</sl-checkbox>
-    <sl-checkbox id="insecure">Insecure (skip SSL)</sl-checkbox>
-
-    <sl-input size="small" label="Timeout (seconds)" id="timeout" type="number" min="0"></sl-input>
-
-    <div class="mt-2 mb-2">
-      <sl-button size="small" variant="primary" id="generate-curl">Generate cURL</sl-button>
-      <sl-button size="small" id="clear-fields">Clear</sl-button>
+    <div class="rf-check-row">
+      <wa-checkbox id="verbose">Verbose</wa-checkbox>
+      <wa-checkbox id="insecure">Insecure (skip SSL)</wa-checkbox>
     </div>
 
-    <div class="is-flex is-align-items-center">
+    <wa-input size="s" label="Timeout (seconds)" id="timeout" type="number" min="0"></wa-input>
+
+    <div class="rf-curl-actions">
+      <wa-button size="s" variant="brand" id="generate-curl">Generate cURL</wa-button>
+      <wa-button size="s" id="clear-fields">Clear</wa-button>
+    </div>
+
+    <div class="rf-curl-output">
       <code id="curl-output">//output</code>
-      <sl-copy-button from="curl-output" class="copy-code-button"></sl-copy-button>
+      <wa-copy-button from="curl-output" class="copy-code-button"></wa-copy-button>
     </div>
   </div>
-</sl-dialog>
+</wa-dialog>
 
 <!-- Tabs -->
-<sl-tab-group id="webhookTabGroup" class="rf-editor-tabs">
-  <sl-tab slot="nav" panel="editor">Editor</sl-tab>
-  <sl-tab slot="nav" panel="settings">Settings</sl-tab>
-  <sl-tab slot="nav" panel="eventLogs" hx-get="/events/{{.Type}}/{{.webhook.ID}}" hx-target="#eventList" hx-trigger="click">Event Logs</sl-tab>
+<wa-tab-group id="webhookTabGroup" class="rf-editor-tabs">
+  <wa-tab slot="nav" panel="editor">Editor</wa-tab>
+  <wa-tab slot="nav" panel="settings">Settings</wa-tab>
+  <wa-tab slot="nav" panel="eventLogs" hx-get="/events/{{.Type}}/{{.webhook.ID}}" hx-target="#eventList" hx-trigger="click">Event Logs</wa-tab>
 
-  <sl-tab-panel name="editor" class="rf-editor-panel">
+  <wa-tab-panel name="editor" class="rf-editor-panel">
     <div class="rf-editor-shell">
     <div id="alertBox"></div>
     <div class="is-flex is-flex-direction-row is-align-items-flex-end m-2 is-justify-content-space-between rf-editor-toolbar">
       <div class="is-flex is-flex-direction-row is-align-items-end">
-        <sl-input placeholder="{{ defaultString .webhook.Name "" }}" disabled></sl-input>
-        <sl-button
+        <wa-input placeholder="{{ defaultString .webhook.Name "" }}" disabled></wa-input>
+        <wa-button
           class="ml-2"
-          variant="primary"
+          variant="brand"
           hx-patch="/webhooks/{{.webhook.ID}}"
           hx-target="#alertBox"
           hx-include="#webhookTabGroup [name]"
           hx-vals="js:{editor: getEditorVal(), onFailScript: getOnFailEditorVal(), onFailEnabled: getOnFailEnabled()}"
         >
           Save
-        </sl-button>
-        <sl-button class="ml-2" variant="success" id="runWebhookNowBtn">
-          <sl-icon slot="prefix" name="play-fill"></sl-icon>
+        </wa-button>
+        <wa-button class="ml-2" variant="success" id="runWebhookNowBtn">
+          <wa-icon slot="start" name="play-fill"></wa-icon>
           Run Now
-        </sl-button>
+        </wa-button>
       </div>
       <div>
-        <sl-icon-button id="codeHelperToggle" name="question-circle" aria-label="Show help"></sl-icon-button>
+        <wa-button id="codeHelperToggle"><wa-icon name="question-circle" label="Show help"></wa-icon></wa-button>
       </div>
     </div>
 
     <div class="is-flex m-2 rf-editor-meta">
-      <sl-select id="programType" name="programType" size="small" value="{{.programType}}">
-        <sl-option value="bash">Bash</sl-option>
-        <sl-option value="lua">Lua</sl-option>
-        <sl-option value="mruby">mRuby</sl-option>
-      </sl-select>
+      <wa-select id="programType" name="programType" size="s" value="{{.programType}}">
+        <wa-option value="bash">Bash</wa-option>
+        <wa-option value="lua">Lua</wa-option>
+        <wa-option value="mruby">mRuby</wa-option>
+      </wa-select>
       {{ if .showCurlGenerator }}
         <div id="curlGeneratorContainer" class="is-flex ml-2">
-          <sl-button size="small" onclick="document.getElementById('curlGenerator').show()">cURL Generator</sl-button>
+          <wa-button size="s" onclick="document.getElementById('curlGenerator').open = true">cURL Generator</wa-button>
         </div>
       {{ end }}
     </div>
@@ -132,279 +129,269 @@
       {{ template "cheatsheet.html" }}
     </div>
     </div>
-  </sl-tab-panel>
+  </wa-tab-panel>
 
-  <sl-tab-panel name="settings">
+  <wa-tab-panel name="settings">
     <div id="alertBoxSettings"></div>
     <form id="webhookConfig"
           hx-patch="/webhooks/{{.webhook.ID}}"
           hx-include="#webhookConfig [name]"
           hx-vals="js:{editor: getEditorVal(), onFailScript: getOnFailEditorVal(), onFailEnabled: getOnFailEnabled(), programType: document.getElementById('programType').value}"
           hx-target="#alertBoxSettings">
-      <div class="is-flex is-justify-content-space-between">
+      <div class="m-2 is-flex is-justify-content-space-between" style="align-items: flex-end;">
         <div
-          class="is-flex is-flex-direction-row is-align-items-flex-center m-2"
+          class="is-flex is-flex-direction-row"
+          style="align-items: flex-end; gap: 1rem;"
         >
           <div>
-            <sl-select name="httpVerb" label="HTTP Verb" value={{.webhook.HttpMethod}} required>
-              <sl-option value="GET">GET</sl-option>
-              <sl-option value="POST">POST</sl-option>
-              <sl-option value="PATCH">PATCH</sl-option>
-              <sl-option value="DELETE">DELETE</sl-option>
-            </sl-select>
+            <wa-select name="httpVerb" label="HTTP Verb" value={{.webhook.HttpMethod}} required>
+              <wa-option value="GET">GET</wa-option>
+              <wa-option value="POST">POST</wa-option>
+              <wa-option value="PATCH">PATCH</wa-option>
+              <wa-option value="DELETE">DELETE</wa-option>
+            </wa-select>
           </div>
-          <div class="ml-2 pt-5 is-align-self-center is-flex">
-            <sl-radio-group name="active" value={{.webhook.Active}}>
-                <sl-radio-button value=false>Disabled</sl-radio-button>
-                <sl-radio-button value=true>Enabled</sl-radio-button>
-            </sl-radio-group>
+          <div>
+            <wa-radio-group name="active" value={{.webhook.Active}} orientation="horizontal">
+                <wa-radio appearance="button" value=false>Disabled</wa-radio>
+                <wa-radio appearance="button" value=true>Enabled</wa-radio>
+            </wa-radio-group>
           </div>
         </div>
 
-        <div class="ml-10 pt-2 is-align-self-center is-flex">
-          <sl-button type="submit" variant="primary">Save</sl-button>
+        <div class="is-flex">
+          <wa-button type="submit" variant="brand">Save</wa-button>
         </div>
       </div>
 
       <div class="m-2">
-        <sl-details summary="Authorization" id="authSection" open>
+        <wa-details summary="Authorization" id="authSection" open>
           <div style="margin-bottom: 1rem;">
-            <sl-switch id="authEnabled" {{ if .authConfig.Enabled }}checked{{ end }}>
+            <wa-switch id="authEnabled" {{ if .authConfig.Enabled }}checked{{ end }}>
               Require Bearer Token Authentication
-            </sl-switch>
-            <p style="color: var(--sl-color-neutral-600); font-size: var(--sl-font-size-small); margin-top: 0.5rem; margin-bottom: 0;">
+            </wa-switch>
+            <p style="color: var(--wa-color-neutral-40); font-size: var(--wa-font-size-s); margin-top: 0.5rem; margin-bottom: 0;">
               Protect this webhook endpoint with bearer token authentication
             </p>
           </div>
 
-          <sl-alert id="authWarning" variant="warning" style="display: none; margin-bottom: 1rem;">
-            <sl-icon slot="icon" name="exclamation-triangle"></sl-icon>
+          <wa-callout id="authWarning" variant="warning" style="display: none; margin-bottom: 1rem;">
+            <wa-icon slot="icon" name="exclamation-triangle"></wa-icon>
             <strong>Warning:</strong> Authentication is enabled but no tokens are configured. Please add at least one token or disable authentication.
-          </sl-alert>
+          </wa-callout>
 
           <div style="margin-bottom: 1rem;" id="tokenManagement">
-            <sl-divider style="margin: 1rem 0;"></sl-divider>
-            <label style="display: block; font-weight: var(--sl-font-weight-semibold); margin-bottom: 0.5rem; font-size: var(--sl-font-size-medium);">
+            <wa-divider style="margin: 1rem 0;"></wa-divider>
+            <label style="display: block; font-weight: var(--wa-font-weight-semibold); margin-bottom: 0.5rem; font-size: var(--wa-font-size-m);">
               Add New Token
             </label>
             <div style="display: flex; gap: 0.5rem;">
-              <sl-input id="newTokenInput" placeholder="Enter or generate a token" style="flex: 1;" size="small"></sl-input>
+              <wa-input id="newTokenInput" placeholder="Enter or generate a token" style="flex: 1;" size="s"></wa-input>
               <div style="display: flex; gap: 1rem;" >
-              <sl-button id="generateTokenBtn" size="small" variant="default">
-                <sl-icon slot="prefix" name="shuffle"></sl-icon>
+              <wa-button id="generateTokenBtn" size="s">
+                <wa-icon slot="start" name="shuffle"></wa-icon>
                 Generate
-              </sl-button>
-              <sl-button variant="primary" id="addTokenBtn" size="small">
-                <sl-icon slot="prefix" name="plus-circle"></sl-icon>
+              </wa-button>
+              <wa-button variant="brand" id="addTokenBtn" size="s">
+                <wa-icon slot="start" name="plus-circle"></wa-icon>
                 Add
-              </sl-button>
+              </wa-button>
               </div>
             </div>
           </div>
 
           <div id="activeTokensSection">
-            <sl-divider style="margin: 1rem 0;"></sl-divider>
-            <p style="font-weight: var(--sl-font-weight-semibold); margin-bottom: 0.75rem; font-size: var(--sl-font-size-medium);">
+            <wa-divider style="margin: 1rem 0;"></wa-divider>
+            <p style="font-weight: var(--wa-font-weight-semibold); margin-bottom: 0.75rem; font-size: var(--wa-font-size-m);">
               Active Tokens
-              <sl-badge variant="neutral" pill style="margin-left: 0.5rem;">{{ len .authConfig.Tokens }}</sl-badge>
+              <wa-badge variant="neutral" pill style="margin-left: 0.5rem;">{{ len .authConfig.Tokens }}</wa-badge>
             </p>
             <div id="tokensList" style="display: flex; flex-direction: column; gap: 0.5rem;">
               {{ range $index, $token := .authConfig.Tokens }}
-              <div class="token-row" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; background: var(--sl-color-neutral-50); border-radius: var(--sl-border-radius-medium);" data-token="{{$token}}">
-                <sl-input value="{{ $token | maskToken }}" password readonly style="flex: 1;" size="small"></sl-input>
-                <sl-tooltip content="Copy Token">
-                  <sl-copy-button value="{{ $token }}"></sl-copy-button>
-                  <sl-icon-button name="copy-fill" class="copy-token-btn" size="small"></sl-icon-button>
-                </sl-tooltip>
-                <sl-tooltip content="Delete Token">
-                  <sl-icon-button name="trash" class="delete-token-btn" size="small"></sl-icon-button>
-                </sl-tooltip>
+              <div class="token-row" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; background: var(--wa-color-neutral-95); border-radius: var(--wa-border-radius-m);" data-token="{{$token}}">
+                <wa-input value="{{ $token | maskToken }}" password readonly style="flex: 1;" size="s"></wa-input>
+                <wa-copy-button value="{{ $token }}"></wa-copy-button>
+                <wa-button class="copy-token-btn" id="copyTokenBtn-{{$index}}" size="s"><wa-icon name="copy-fill" label="Copy token"></wa-icon></wa-button>
+                <wa-button class="delete-token-btn" id="deleteTokenBtn-{{$index}}" size="s"><wa-icon name="trash" label="Delete token"></wa-icon></wa-button>
+                <wa-tooltip for="copyTokenBtn-{{$index}}">Copy token</wa-tooltip>
+                <wa-tooltip for="deleteTokenBtn-{{$index}}">Delete token</wa-tooltip>
               </div>
               {{ end }}
             </div>
           </div>
 
           <input type="hidden" name="authConfig" id="authConfigInput" value="">
-        </sl-details>
+        </wa-details>
       </div>
 
       <div class="m-2">
-        <sl-details summary="Exit Code & HTTP Response Mapping">
+        <wa-details summary="Exit Code & HTTP Response Mapping">
           <div id="mappings" class="is-flex is-flex-direction-column" style="gap: 12px;">
             {{range $exitCode, $httpResponseCode:= .httpExitPair}}
             <div id="columns-{{$exitCode}}" class="columns is-mobile is-align-items-end" style="margin-bottom: 0;">
               <div class="column is-5">
-                <sl-input
+                <wa-input
                   name="exitCode[]"
                   type="number"
-                  size="small"
+                  size="s"
                   label="Exit Code"
                   value={{$exitCode}}
                   placeholder="Enter exit code"
                   required
-                ></sl-input>
+                ></wa-input>
               </div>
               <div class="column is-5">
-                <sl-input
+                <wa-input
                   name="httpResponseCode[]"
                   type="number"
-                  size="small"
+                  size="s"
                   value={{$httpResponseCode}}
                   label="HTTP Response Code"
                   placeholder="Enter HTTP code"
                   required
-                ></sl-input>
+                ></wa-input>
               </div>
               <div class="column is-2 pb-4" >
-                <sl-button type="button" variant="danger" size="small" onclick="document.getElementById('columns-{{$exitCode}}').remove()">
-                  <sl-icon slot="prefix" name="dash-circle"></sl-icon>
+                <wa-button type="button" variant="danger" size="s" onclick="document.getElementById('columns-{{$exitCode}}').remove()">
+                  <wa-icon slot="start" name="dash-circle"></wa-icon>
                   Remove
-                </sl-button>
+                </wa-button>
               </div>
             </div>
             {{end}}
           </div>
 
           <div class="mt-3">
-            <sl-button type="button" variant="primary" size="small" onclick="addRow()">
-              <sl-icon slot="prefix" name="plus-circle"></sl-icon>
+            <wa-button type="button" variant="brand" size="s" onclick="addRow()">
+              <wa-icon slot="start" name="plus-circle"></wa-icon>
               Add Mapping
-            </sl-button>
+            </wa-button>
           </div>
-        </sl-details>
+        </wa-details>
       </div>
 
       <div class="m-2">
-        <sl-details>
+        <wa-details>
           <span slot="summary" class="is-flex is-align-items-center">
             <span>Response Headers</span>
-            <sl-tooltip
-              content="Example: HEADER=VALUE (e.g., Content-Type=application/json)"
-              trigger="click"
-              hoist
-              style="margin-left: 0.5rem;"
-            >
-              <sl-icon-button
-                name="question-circle"
-                aria-label="Response headers format"
-              ></sl-icon-button>
-            </sl-tooltip>
+            <wa-tooltip for="responseHeadersHelp" trigger="click" hoist>Example: HEADER=VALUE (e.g. Content-Type=application/json)</wa-tooltip>
+            <wa-button id="responseHeadersHelp" style="margin-left: 0.5rem;"><wa-icon name="question-circle" label="Response headers format"></wa-icon></wa-button>
           </span>
-          <sl-textarea
+          <wa-textarea
             name="responseHeaders"
             value={{defaultString .webhook.ResponseHeaders "&nbsp;"}}
-          ></sl-textarea>
-        </sl-details>
+          ></wa-textarea>
+        </wa-details>
       </div>
 
       <div class="m-2">
-        <sl-details summary="Name">
-          <sl-input
-            size="small"
+        <wa-details summary="Name">
+          <wa-input
+            size="s"
             name="name"
             value={{defaultString .webhook.Name "No name"}}
-          ></sl-input>
-        </sl-details>
+          ></wa-input>
+        </wa-details>
       </div>
 
       <div class="m-2">
-        <sl-details summary="Description">
-          <sl-textarea
+        <wa-details summary="Description">
+          <wa-textarea
             name="description"
             value={{defaultString .webhook.Description "No description"}}
-          ></sl-textarea>
-        </sl-details>
+          ></wa-textarea>
+        </wa-details>
       </div>
 
       <div class="m-2">
-        <sl-details summary="Environment Variables">
-          <sl-textarea
+        <wa-details summary="Environment Variables">
+          <wa-textarea
             name="env"
             label="Write environments variable here to make them accessible in script"
             value={{defaultString .webhook.EnvVariables "key=value"}}
-          ></sl-textarea>
-        </sl-details>
+          ></wa-textarea>
+        </wa-details>
       </div>
 
       <div class="m-2">
-        <sl-details summary="Cross Origin Resource Sharing (CORS)">
-          <sl-textarea
+        <wa-details summary="Cross Origin Resource Sharing (CORS)">
+          <wa-textarea
             name="cors"
             label="A list of origins to allow browser-based requests"
             value={{defaultString .webhook.Cors "*"}}
-          ></sl-textarea>
-        </sl-details>
+          ></wa-textarea>
+        </wa-details>
       </div>
 
       <div class="m-2">
-        <sl-details summary="On Fail Script">
-          <p style="margin-bottom: 1rem; color: var(--sl-color-neutral-600); font-size: var(--sl-font-size-small);">
+        <wa-details summary="On Fail Script">
+          <p style="margin-bottom: 1rem; color: var(--wa-color-neutral-40); font-size: var(--wa-font-size-s);">
             This script will be executed when the main script fails (exits with non-zero code).
             Available environment variables: FAILURE_EXIT_CODE, FAILURE_OUTPUT, FAILURE_ERROR, WEBHOOK_ID, WEBHOOK_PATH
           </p>
 
-       <sl-switch name="onFailEnabled" id="onFailEnabled" style="margin-bottom: 1rem;" {{ if .webhook.OnFailEnabled }}checked{{ end }}>Enable On-Fail Script</sl-switch>
-          <sl-select id="onFailScriptType" name="onFailScriptType" size="small" label="Script Type" value={{defaultString .webhook.OnFailScriptType "bash"}} style="margin-bottom: 1rem;">
-            <sl-option value="bash">Bash</sl-option>
-            <sl-option value="lua">Lua</sl-option>
-            <sl-option value="mruby">mRuby</sl-option>
-          </sl-select>
+       <wa-switch name="onFailEnabled" id="onFailEnabled" style="margin-bottom: 1rem;" {{ if .webhook.OnFailEnabled }}checked{{ end }}>Enable On-Fail Script</wa-switch>
+          <wa-select id="onFailScriptType" name="onFailScriptType" size="s" label="Script Type" value={{defaultString .webhook.OnFailScriptType "bash"}} style="margin-bottom: 1rem;">
+            <wa-option value="bash">Bash</wa-option>
+            <wa-option value="lua">Lua</wa-option>
+            <wa-option value="mruby">mRuby</wa-option>
+          </wa-select>
 
-          <div id="onFailEditor" name="onFailScript" style="height: 300px; border: 1px solid var(--sl-color-neutral-300); border-radius: var(--sl-border-radius-medium);"></div>
-        </sl-details>
+          <div id="onFailEditor" name="onFailScript" style="height: 300px; border: 1px solid var(--wa-color-neutral-70); border-radius: var(--wa-border-radius-m);"></div>
+        </wa-details>
       </div>
     </form>
-  </sl-tab-panel>
+  </wa-tab-panel>
 
-  <sl-tab-panel name="eventLogs">
+  <wa-tab-panel name="eventLogs">
     <div class="is-flex is-flex-direction-column" id="eventList"></div>
-  </sl-tab-panel>
-</sl-tab-group>
+  </wa-tab-panel>
+</wa-tab-group>
 
-<sl-dialog label="Run Webhook Now" id="runWebhookNowDialog" class="rf-run-now-dialog" style="--width: min(1100px, 92vw);">
+<wa-dialog label="Run Webhook Now" id="runWebhookNowDialog" class="rf-run-now-dialog" style="--width: min(1100px, 92vw);">
   <div class="rf-run-now-modal">
     <div id="runWebhookConfigureView" class="rf-run-now-view">
-      <sl-textarea
+      <wa-textarea
         id="runWebhookPayload"
         label="Simulated Payload (PAYLOAD_DATA)"
         rows="5"
         placeholder='{"example":"value"}'
-      ></sl-textarea>
-      <sl-textarea
+      ></wa-textarea>
+      <wa-textarea
         id="runWebhookHeaders"
         label="Simulated Headers (one per line, Header=Value or Header: Value)"
         rows="4"
         placeholder="Content-Type=application/json&#10;X-Request-Id=demo-123"
-      ></sl-textarea>
-      <sl-textarea
+      ></wa-textarea>
+      <wa-textarea
         id="runWebhookEnvOverrides"
         label="Environment Overrides (one per line, KEY=VALUE)"
         rows="4"
         placeholder="CUSTOMER_ID=42&#10;MODE=test"
-      ></sl-textarea>
+      ></wa-textarea>
 
       <div class="rf-run-now-actions">
-        <sl-button variant="primary" id="executeWebhookNowBtn">
-          <sl-icon slot="prefix" name="play-fill"></sl-icon>
+        <wa-button variant="brand" id="executeWebhookNowBtn">
+          <wa-icon slot="start" name="play-fill"></wa-icon>
           Execute
-        </sl-button>
+        </wa-button>
         <div class="rf-run-now-actions-right">
-          <sl-button variant="default" data-run-now-close>Close</sl-button>
+          <wa-button data-run-now-close>Close</wa-button>
         </div>
       </div>
     </div>
 
     <div id="runWebhookResultView" class="rf-run-now-view" style="display:none;">
-      <sl-alert id="runWebhookResultAlert" class="rf-run-now-summary" variant="primary" style="display:none;"></sl-alert>
+      <wa-callout id="runWebhookResultAlert" class="rf-run-now-summary" variant="brand" style="display:none;"></wa-callout>
 
       <div class="rf-run-now-actions">
-        <sl-button variant="primary" id="rerunWebhookNowBtn">
-          <sl-icon slot="prefix" name="play-fill"></sl-icon>
+        <wa-button variant="brand" id="rerunWebhookNowBtn">
+          <wa-icon slot="start" name="play-fill"></wa-icon>
           Run Again
-        </sl-button>
+        </wa-button>
         <div class="rf-run-now-actions-right">
-          <sl-button variant="default" id="backWebhookToInputsBtn">Back to Inputs</sl-button>
-          <sl-button variant="default" data-run-now-close>Close</sl-button>
+          <wa-button id="backWebhookToInputsBtn">Back to Inputs</wa-button>
+          <wa-button data-run-now-close>Close</wa-button>
         </div>
       </div>
 
@@ -424,7 +411,7 @@
       </div>
     </div>
   </div>
-</sl-dialog>
+</wa-dialog>
 
 <script src="/static/javascript/curlgenerator.js"></script>
 <script type="module">
@@ -470,14 +457,14 @@
     initialMode: onFailScriptType
   });
 
-  document.getElementById("onFailScriptType").addEventListener("sl-change", function (e) {
+  document.getElementById("onFailScriptType").addEventListener("change", function (e) {
     onFailEditor.switchMode(e.target.value);
   });
 
   window.getOnFailEditorVal = onFailEditor.getContent;
   window.getOnFailEnabled = getOnFailEnabled;
 
-  document.getElementById("programType").addEventListener("sl-change", function (e) {
+  document.getElementById("programType").addEventListener("change", function (e) {
     const programType = e.target.value;
     hideOrShowCurlGenerator(programType);
     editor.switchMode(programType);
@@ -494,7 +481,7 @@
   // Initialize Auth Manager
   const authManager = new AuthManager({
     initialTokens: {{ .authConfig.Tokens | toJSON }},
-    saveButtonSelector: '#webhookConfig sl-button[type="submit"]'
+    saveButtonSelector: '#webhookConfig wa-button[type="submit"]'
   });
 
   // Initialize Mapping Manager
@@ -529,7 +516,7 @@
     navigator.clipboard.writeText(curlCommand).then(() => {
       const btn = document.getElementById('copyCurlBtn');
       const originalText = btn.innerHTML;
-      btn.innerHTML = '<sl-icon slot="prefix" name="check-circle"></sl-icon> Copied!';
+      btn.innerHTML = '<wa-icon slot="start" name="check-circle"></wa-icon> Copied!';
       btn.variant = 'success';
 
       setTimeout(() => {

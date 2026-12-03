@@ -6,16 +6,15 @@ import { PageSettings } from "./PageSettings";
 import { treeToHtml } from "./htmlRenderer";
 
 import {
-  SlTab,
-  SlTabGroup,
-  SlDivider,
-  SlButton,
-  SlIcon,
-  SlCopyButton,
-  SlIconButton,
-  SlAlert,
-  SlTabPanel,
-} from "@shoelace-style/shoelace/dist/react";
+  WaTab,
+  WaTabGroup,
+  WaDivider,
+  WaButton,
+  WaCallout,
+  WaIcon,
+  WaCopyButton,
+  WaTabPanel,
+} from "@awesome.me/webawesome/dist/react";
 
 import {
   DndContext,
@@ -250,25 +249,25 @@ const Canvas = () => {
 
   return (
     <div id="builder-container">
-      <SlTabGroup>
-        <SlTab slot="nav" panel="canvas">
+      <WaTabGroup>
+        <WaTab slot="nav" panel="canvas">
           Canvas
-        </SlTab>
-        <SlTab slot="nav" panel="pageGlobals">
+        </WaTab>
+        <WaTab slot="nav" panel="pageGlobals">
           Settings
-        </SlTab>
-        <SlTab slot="nav" panel="css">
+        </WaTab>
+        <WaTab slot="nav" panel="css">
           CSS
-        </SlTab>
-        <SlTab slot="nav" panel="js">
+        </WaTab>
+        <WaTab slot="nav" panel="js">
           Javascript
-        </SlTab>
+        </WaTab>
 
-        <SlTabPanel name="canvas">
+        <WaTabPanel name="canvas">
           {canvasItems.renderTreeStructure(canvasItems.root)}
-        </SlTabPanel>
+        </WaTabPanel>
 
-        <SlTabPanel name="css">
+        <WaTabPanel name="css">
           <div style={{ height: "100%", width: "100%", overflow: "hidden" }}>
             <CodeMirrorComponent
               key="css-editor"
@@ -279,13 +278,13 @@ const Canvas = () => {
               }
             />
           </div>
-        </SlTabPanel>
+        </WaTabPanel>
 
-        <SlTabPanel name="pageGlobals">
+        <WaTabPanel name="pageGlobals">
           <PageSettings />
-        </SlTabPanel>
+        </WaTabPanel>
 
-        <SlTabPanel name="js">
+        <WaTabPanel name="js">
           <div style={{ height: "100%", width: "100%", overflow: "hidden" }}>
             <CodeMirrorComponent
               key="js-editor"
@@ -297,8 +296,8 @@ const Canvas = () => {
               }
             />
           </div>
-        </SlTabPanel>
-      </SlTabGroup>
+        </WaTabPanel>
+      </WaTabGroup>
     </div>
   );
 };
@@ -340,7 +339,7 @@ function wrapWithHTML(htmlContent, pageMetadata) {
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="description" content="${pageMetadata.description}" >
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.0/css/bulma.min.css"/>
+      <link rel="stylesheet" href="/static/css/bulma.1.0.0.min.css"/>
       <style>
         body { margin: 0; }
 
@@ -387,29 +386,33 @@ const Header = () => {
     setActiveItem,
   } = useCanvasItems();
 
-  const toastRef = useRef(null);
+  // Web Awesome has no closable/auto-dismiss callout, so the "saved" notice is
+  // rendered from state and cleared by a timer.
+  const [savedNotice, setSavedNotice] = useState(false);
+  const showSavedNotice = () => {
+    setSavedNotice(true);
+    window.setTimeout(() => setSavedNotice(false), 3000);
+  };
   const url = `${window.pageData.baseUrl}/page/${pageMetaData.pageUrl}`;
   const backUrl = `${window.pageData.baseUrl}/blocks/${window.pageData.blockId}`;
   return (
     <div className="header">
-      <SlAlert ref={toastRef} variant="success" duration="3000" closable>
-        <SlIcon slot="icon" name="check2-circle" />
-        <strong>Your changes have been saved</strong>
-        <br />
-      </SlAlert>
+      {savedNotice && (
+        <WaCallout variant="success">
+          <WaIcon slot="icon" name="check2-circle" />
+          <strong>Your changes have been saved</strong>
+        </WaCallout>
+      )}
       <div className="is-flex is-align-items-center mr-8">
-        <SlIconButton
-          name="arrow-left"
-          label="Back"
-          href={backUrl}
-          className="mr-2"
-        ></SlIconButton>
+        <WaButton href={backUrl} className="mr-2">
+          <WaIcon name="arrow-left" label="Back" />
+        </WaButton>
         <p id="pageUrl">{url}</p>
-        <SlCopyButton from="pageUrl" />
+        <WaCopyButton from="pageUrl" />
       </div>
       <div className="is-flex is-align-items-center" style={{ gap: "5px" }}>
-        <SlButton
-          size="small"
+        <WaButton
+          size="s"
           onClick={() => {
             const result = window.confirm(
               "Are you sure you want to clear canvas?"
@@ -423,11 +426,11 @@ const Header = () => {
             }
           }}
         >
-          <SlIcon slot="prefix" name="eraser" />
+          <WaIcon slot="start" name="eraser" />
           Clear
-        </SlButton>
-        <SlButton
-          size="small"
+        </WaButton>
+        <WaButton
+          size="s"
           onClick={async () => {
             const htmlContent = await treeToHtml(canvasItems.root);
 
@@ -444,22 +447,22 @@ const Header = () => {
             newWindow.document.close();
           }}
         >
-          <SlIcon slot="prefix" name="easel3"></SlIcon>
+          <WaIcon slot="start" name="easel3"></WaIcon>
           Preview
-        </SlButton>
+        </WaButton>
         {import.meta.env.MODE == "development" && (
-          <SlButton
-            size="small"
+          <WaButton
+            size="s"
             onClick={() => {
               console.log("canvasItems", canvasItems);
             }}
           >
             {" "}
             Debug{" "}
-          </SlButton>
+          </WaButton>
         )}
-        <SlButton
-          size="small"
+        <WaButton
+          size="s"
           onClick={async () => {
             const htmlContent = await treeToHtml(canvasItems.root);
             const htmlOutput = wrapWithHTML(htmlContent, pageMetaData);
@@ -489,16 +492,16 @@ const Header = () => {
               );
 
               if (response.ok) {
-                toastRef.current.toast();
+                showSavedNotice();
               }
             } catch (error) {
               console.error("Error:", error);
             }
           }}
         >
-          <SlIcon slot="prefix" name="floppy"></SlIcon>
+          <WaIcon slot="start" name="floppy"></WaIcon>
           Save
-        </SlButton>
+        </WaButton>
       </div>
     </div>
   );
@@ -544,7 +547,7 @@ function PropEditor() {
     if (activeItem == null) {
       return (
         <div className="props-empty-state">
-          <SlIcon name="cursor" />
+          <WaIcon name="cursor" />
           <p>Select a component<br />to edit its props</p>
         </div>
       );
@@ -586,7 +589,7 @@ function PropEditor() {
   return (
     <aside className={`rightAside ${isVisible ? "show" : ""}`}>
       <button className="menuRightbtn" onClick={toggleVisibility}>
-        <SlIcon name="arrow-left"></SlIcon>
+        <WaIcon name="arrow-left"></WaIcon>
       </button>
       <div className="props-panel-header">
         <p className="props-panel-title">Props</p>

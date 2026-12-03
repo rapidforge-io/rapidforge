@@ -1,43 +1,43 @@
 
 {{define "content.html"}}
 
-<sl-tab-group>
-  <sl-tab slot="nav" panel="version">Version</sl-tab>
-  <sl-tab slot="nav" panel="license">License</sl-tab>
+<wa-tab-group>
+  <wa-tab slot="nav" panel="version">Version</wa-tab>
+  <wa-tab slot="nav" panel="license">License</wa-tab>
 
-  <sl-tab-panel name="version">
+  <wa-tab-panel name="version">
     <div class="m-2">
-      <sl-details summary="Version">
+      <wa-details summary="Version">
         <div class="is-flex is-align-items-center">
-        <sl-textarea
+        <wa-textarea
           name="version"
           value={{.version}}
           disabled
-        ></sl-textarea>
+        ></wa-textarea>
         </div>
-      </sl-details>
+      </wa-details>
       </div>
       <div class="m-2">
-      <sl-details summary="Package">
-        <sl-textarea
+      <wa-details summary="Package">
+        <wa-textarea
           name="package"
           value={{.package}}
           disabled
-        ></sl-textarea>
-      </sl-details>
+        ></wa-textarea>
+      </wa-details>
     </div>
-  </sl-tab-panel>
+  </wa-tab-panel>
 
-  <sl-tab-panel name="license">
+  <wa-tab-panel name="license">
     <div class="m-2">
-      <sl-textarea
+      <wa-textarea
         label="License Agreement"
           name="license"
           resize="auto"
           disabled
           value={{.license}}
-      ></sl-textarea>
+      ></wa-textarea>
     </div>
-  </sl-tab-panel>
-</sl-tab-group>
+  </wa-tab-panel>
+</wa-tab-group>
 {{end}}
