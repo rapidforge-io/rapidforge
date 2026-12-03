@@ -63,3 +63,10 @@ wa-badge + wa-badge {
 wa-tab-panel {
   --padding: var(--wa-space-m) 0;
 }
+
+/* Vertical rhythm for stacked form fields: WA controls carry no margin, so
+   groups of them need a spacer. Used by the user/credential cards, the cURL
+   dialog and the login form. */
+.rf-field-stack > * + * {
+  margin-top: 0.75rem;
+}

@@ -110,7 +110,7 @@
     </div>
 
     <div class="is-flex m-2 rf-editor-meta">
-      <wa-select id="programType" name="programType" size="s" value="{{.programType}}">
+      <wa-select id="programType" name="programType" size="s" value="{{ defaultString .programType "bash" }}">
         <wa-option value="bash">Bash</wa-option>
         <wa-option value="lua">Lua</wa-option>
         <wa-option value="mruby">mRuby</wa-option>
@@ -136,7 +136,7 @@
     <form id="webhookConfig"
           hx-patch="/webhooks/{{.webhook.ID}}"
           hx-include="#webhookConfig [name]"
-          hx-vals="js:{editor: getEditorVal(), onFailScript: getOnFailEditorVal(), onFailEnabled: getOnFailEnabled(), programType: document.getElementById('programType').value}"
+          hx-vals="js:{editor: getEditorVal(), onFailScript: getOnFailEditorVal(), onFailEnabled: getOnFailEnabled(), programType: (document.getElementById('programType').value || 'bash')}"
           hx-target="#alertBoxSettings">
       <div class="m-2 is-flex is-justify-content-space-between" style="align-items: flex-end;">
         <div

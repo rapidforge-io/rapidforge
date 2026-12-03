@@ -1,7 +1,6 @@
 {{define "editableTitle"}}
 <div class="pt-1">
     <div>
-         <div id="toastBox"></div>
          <div id="renameErr"></div>
         <div
             id="title-container"
@@ -51,10 +50,6 @@
             hideShow();
         }
     }
-
-    document.addEventListener("toastEvent", function(event) {
-        rfNotify(event.detail.message, 'brand', document.getElementById("toastBox"), {icon: 'check-circle'});
-    });
 
     document.addEventListener("htmx:afterRequest", handleAfterRequest);
     function hideShow() {

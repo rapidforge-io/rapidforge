@@ -217,8 +217,8 @@ func credentialsListHandler(store *models.Store) gin.HandlerFunc {
 
 			tmpl := `<div class="is-flex is-align-items-center is-justify-content-center">
                     <wa-callout>
-					  <div >
 					  <wa-icon slot="icon" name="info-circle"></wa-icon>
+					  <div>
 					   {{.Message}}
 					  </div>
                     </wa-callout>

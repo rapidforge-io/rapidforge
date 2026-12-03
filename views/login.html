@@ -5,7 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Login</title>
     <style>
-      body { font-family: Arial, sans-serif; }
+      /* Match the app's typography; WA's native.css would otherwise render the
+         card heading at page-title-plus size (41px) inside a 300px card. */
+      /* Same stack as the app body (Bulma's primary family); this page does not
+         load Bulma or main.css. */
+      body {
+        margin: 0;
+        font-family: Inter, "SF Pro", "Segoe UI", Roboto, Oxygen, Ubuntu,
+          "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+      wa-card h1 {
+        margin: 0;
+        font-family: inherit;
+        font-size: 1.5rem;
+      }
     </style>
   <link
     rel="stylesheet"
@@ -47,6 +60,7 @@
       <wa-card style="width: 300px">
         <h1 slot="header">Login</h1>
         <form id="login-form"
+              class="rf-field-stack"
               hx-post="/login?next={{ .next }}"
               hx-include="[name]"
               hx-target="#response"
@@ -59,10 +73,7 @@
             password-toggle
             required
           ></wa-input>
-          <wa-button
-            type="submit"
-            variant="brand"
-            style="margin-top: 1rem; width: 100%"
+          <wa-button type="submit" variant="brand" style="width: 100%"
             >Login</wa-button
           >
         </form>

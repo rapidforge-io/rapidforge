@@ -253,7 +253,7 @@ type PeriodicTaskFormData struct {
 	Env              string `form:"env"`
 	Active           bool   `form:"active" `
 	FileContent      string `form:"editor" `
-	Cron             string `form:"cron" validate:"cron"`
+	Cron             string `form:"cron" binding:"cron"`
 	Code             string `form:"editor"`
 	ProgramType      string `form:"programType"`
 	OnFailScript     string `form:"onFailScript"`

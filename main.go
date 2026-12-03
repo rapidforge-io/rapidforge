@@ -14,7 +14,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/gin-gonic/gin/binding"
-	"github.com/go-playground/validator"
+	"github.com/go-playground/validator/v10"
 	"github.com/honeybadger-io/honeybadger-go"
 	"github.com/rapidforge-io/rapidforge/config"
 	"github.com/rapidforge-io/rapidforge/database"
@@ -289,6 +289,8 @@ func runServer() {
 	r := gin.New()
 	r.Use(gin.Logger(), gin.Recovery())
 
+	// gin sets the validator's tag name to "binding", so only `binding:"..."`
+	// tags are evaluated — a `validate:"..."` tag is silently ignored.
 	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
 		v.RegisterValidation("cron", utils.IsCronValid)
 	}

@@ -544,10 +544,6 @@ wa-button:is([variant='neutral'], :not([variant])):is([appearance='accent'], :no
   font-weight: 600;
 }
 
-.rf-field-stack > * + * {
-  margin-top: 0.75rem;
-}
-
 /* Web Awesome's native.css renders headings in its own family at bold, which
    made the page titles read heavier and wider than the rest of the UI. */
 :where(h1, h2, h3, h4, h5, h6) {
@@ -691,4 +687,31 @@ wa-button:is([variant='neutral'], :not([variant])):is([appearance='accent'], :no
   background-color: var(--wa-color-surface-lowered);
   border: var(--wa-border-width-s) solid var(--wa-color-surface-border);
   border-radius: var(--wa-border-radius-m);
+}
+
+/* Banner callouts hold a message plus an action row; WA centres the icon in the
+   full height, which parks it between the two rows instead of beside the text. */
+wa-callout::part(icon) {
+  align-items: flex-start;
+  padding-top: 0.1em;
+}
+
+/* Periodic task schedule: one plain sentence saying what the schedule does. */
+.rf-schedule-summary {
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--wa-border-radius-m);
+  background-color: var(--wa-color-surface-lowered);
+  color: var(--wa-color-text-normal);
+  font-size: var(--wa-font-size-s);
+}
+
+.rf-schedule-summary:empty {
+  display: none;
+}
+
+.rf-schedule-summary.is-invalid {
+  background-color: transparent;
+  padding-inline: 0;
+  color: var(--wa-color-danger-on-quiet);
 }
