@@ -138,7 +138,16 @@ Our release process ensures stability by testing RapidForge **with** RapidForge.
 1.  **Code Merger**: Pull Requests are reviewed and merged into the `main` branch.
 2.  **Staging Deployment**: The main branch is deployed to our internal test server by maintainer.
 3.  **Dogfooding & Testing**: We use this internal rapidforge instance to run integration tests and perform manual testing. We verify changes by using RapidForge to test RapidForge.
-4.  **Release**: Once changes are verified and stable, we create a new release.
+4.  **Release**: Once changes are verified and stable, bump the version, commit it, tag it and push the tag:
+
+    ```bash
+    ./scripts/release.sh minor     # or major / patch; prompts before pushing
+    ```
+
+    The script takes the current version from the newest `vX.Y.Z` tag and refuses
+    to run if `main.go` disagrees with it. Pushing the tag triggers
+    `.github/workflows/release.yml`, which runs GoReleaser to build the binaries
+    and images.
 
 ## 📜 License
 

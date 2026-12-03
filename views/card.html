@@ -1,15 +1,15 @@
 {{define "card"}}
-<sl-details class="mb-2">
+<wa-details class="mb-2">
   <div slot="summary" style="width: 100%;">
     <div class="is-flex is-justify-content-space-between">
     <div class="is-flex is-align-items-center">{{ defaultString (index . "Name") "No Name" }}</div>
 
     <div class="is-flex is-align-items-center">
-        <sl-badge variant="{{if (index . "Active")}}success{{else}}neutral{{end}}">
+        <wa-badge variant="{{if (index . "Active")}}success{{else}}neutral{{end}}">
           {{if index .  "Active"}}Active{{else}}Inactive{{end}}
-        </sl-badge>
+        </wa-badge>
         {{range $index, $element := index . "Badges"}}
-          <sl-badge variant="primary">{{$element}}</sl-badge>
+          <wa-badge variant="brand">{{$element}}</wa-badge>
         {{end}}
     </div>
     </div>
@@ -18,7 +18,7 @@
   <div class="is-flex is-flex-direction-column">
     <div style="display: flex; align-items: center; height: 2rem">
       <a href="/{{index . "Type"}}/{{index . "ID"}}"class="mr-4">Edit</a>
-      <sl-divider vertical></sl-divider>
+      <wa-divider orientation="vertical"></wa-divider>
       <a hx-delete="/delete/{{index . "Type"}}/{{index . "ID"}}"
          hx-confirm="Delete {{index . "Type"}}?"
          hx-target="#alertBox"
@@ -28,15 +28,15 @@
 
     <div class="mt-2">
      {{ if eq (index . "Type") "webhooks"}}
-     Path: {{ (index . "FullPath") }} <sl-copy-button value={{ (index . "FullPath") }}></sl-copy-button>
+     Path: {{ (index . "FullPath") }} <wa-copy-button value={{ (index . "FullPath") }}></wa-copy-button>
      {{end}}
      {{ if eq (index . "Type") "periodic_tasks"}}
-     Cron: {{ (index . "Cron") }} <sl-copy-button value={{ (index . "Cron") }}></sl-copy-button>
+     Cron: {{ (index . "Cron") }} <wa-copy-button value={{ (index . "Cron") }}></wa-copy-button>
      {{end}}
     </div>
     <div>
      Description: {{ defaultString (index . "Description") "N/A" }}
     </div>
   </div>
-</sl-details>
+</wa-details>
 {{end}}

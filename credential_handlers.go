@@ -216,12 +216,12 @@ func credentialsListHandler(store *models.Store) gin.HandlerFunc {
 			message := "Credentials are used to store sensitive information. Create a credential to use it in your scripts"
 
 			tmpl := `<div class="is-flex is-align-items-center is-justify-content-center">
-                    <sl-alert open>
+                    <wa-callout>
 					  <div >
-					  <sl-icon slot="icon" name="info-circle"></sl-icon>
+					  <wa-icon slot="icon" name="info-circle"></wa-icon>
 					   {{.Message}}
 					  </div>
-                    </sl-alert>
+                    </wa-callout>
                     </div>`
 
 			outputHtml, err := utils.GenerateHTML(tmpl, map[string]any{"Message": message})

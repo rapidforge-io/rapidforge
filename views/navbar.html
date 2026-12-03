@@ -1,53 +1,53 @@
 {{define "navbar.html"}}
   <div id="sidebar" class="pt-2 is-flex  is-justify-content-space-between">
     <div>
-    <sl-tree>
-      <sl-tree-item>
+    <wa-tree>
+      <wa-tree-item>
         <a href="/blocks"> Blocks </a>
-      </sl-tree-item>
-      <sl-tree-item>
+      </wa-tree-item>
+      <wa-tree-item>
         <a href="/kv"> KV Store </a>
-      </sl-tree-item>
+      </wa-tree-item>
 
-        <sl-tree-item>
+        <wa-tree-item>
     Settings
     {{if eq .currentUser.Role "admin"}}
-          <sl-tree-item>
+          <wa-tree-item>
             <a href="/users">Users</a>
-          </sl-tree-item>
-          <sl-tree-item>
+          </wa-tree-item>
+          <wa-tree-item>
             <a href="/settings/mcp">MCP</a>
-          </sl-tree-item>
+          </wa-tree-item>
     {{end}}
-          <sl-tree-item>
+          <wa-tree-item>
             <a href="/info">Info</a>
-          </sl-tree-item>
-          <sl-tree-item>
+          </wa-tree-item>
+          <wa-tree-item>
             <a href="/credentials">Credentials</a>
-          </sl-tree-item>
+          </wa-tree-item>
     {{if eq .currentUser.Role "admin"}}
-          <sl-tree-item>
+          <wa-tree-item>
             <a href="/terminal-view">Terminal</a>
-          </sl-tree-item>
+          </wa-tree-item>
     {{end}}
-        </sl-tree-item>
-        <sl-tree-item>
-          <div onclick="dialog.show()"> Feedback</div>
-        </sl-tree-item>
-      </sl-tree>
+        </wa-tree-item>
+        <wa-tree-item>
+          <div onclick="dialog.open = true"> Feedback</div>
+        </wa-tree-item>
+      </wa-tree>
     </div>
     <div>
-     <sl-divider style="--width: 1px;"></sl-divider>
+     <wa-divider style="--width: 1px;"></wa-divider>
     <div class="is-flex m-2 is-flex-direction-column">
        <div class="mb-2">
-        <sl-radio-group id="themeSwitch" size="small">
-          <sl-radio-button value="light"><sl-icon name="brightness-high"></sl-icon></sl-radio-button>
-          <sl-radio-button value="dark"><sl-icon name="moon"></sl-icon></sl-radio-button>
-        </sl-radio-group>
+        <wa-radio-group id="themeSwitch" size="s" orientation="horizontal">
+          <wa-radio appearance="button" value="light"><wa-icon name="brightness-high"></wa-icon></wa-radio>
+          <wa-radio appearance="button" value="dark"><wa-icon name="moon"></wa-icon></wa-radio>
+        </wa-radio-group>
        </div>
        <div class="mr-2 is-flex is-flex-direction-row">
         <div class="mr-2">
-       <sl-avatar shape="rounded"></sl-avatar>
+       <wa-avatar shape="rounded"></wa-avatar>
        </div>
        <div class="is-flex is-flex-direction-column">
        <p>{{.currentUser.Username}}</p>

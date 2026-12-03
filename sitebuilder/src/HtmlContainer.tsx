@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { BaseDrag, BaseSortable, ComponentHelper, OutsideClickHandler } from "./Components";
 import { useCanvasItems } from "./App";
-import { SlTextarea } from "@shoelace-style/shoelace/dist/react";
+import { WaTextarea } from "@awesome.me/webawesome/dist/react";
 
 export function HtmlContainer(props) {
   const { id, onCanvas, label, name, currentParent, html, active } = props;
@@ -48,12 +48,12 @@ export function HtmlEditor(props) {
               updateProp(htmlContent);
             }}
           >
-            <SlTextarea
+            <WaTextarea
               value={htmlContent !== undefined ? htmlContent: undefined}
               label="HTML"
               style={{ fontFamily: "monospace" }}
               placeholder={"/* Edit HTML code */"}
-              onSlInput={(e) => {
+              onInput={(e) => {
                 const value = e.target.value;
                 if (value.length > 0) {
                   setHtmlContent(value);

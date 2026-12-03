@@ -2,35 +2,37 @@
 {{ define "content.html" }}
 
 <div class="is-flex is-align-items-baseline">
-  <sl-icon-button name="arrow-left" id="backButton" label="Blocks" href="/blocks"></sl-icon-button>
-  <h1 class="title is-3">KV Store</h1>
+  <wa-button id="backButton" href="/blocks"><wa-icon name="arrow-left" label="Blocks"></wa-icon></wa-button>
+  <h1 class="title is-4">KV Store</h1>
+  <wa-button id="kvStoreHelp" class="ml-1"><wa-icon name="question-circle" label="How the KV store works"></wa-icon></wa-button>
+  <wa-tooltip for="kvStoreHelp" placement="bottom-start" hoist style="--max-width: 24rem;">Shared with your scripts: read a key with kv_get and write one with kv_set (Bash, Lua, mRuby). Values a script writes appear in this table.</wa-tooltip>
 </div>
 
-<sl-tab-group>
-  <sl-tab slot="nav" panel="kv">KV Store</sl-tab>
-  <sl-tab-panel name="kv">
+<wa-tab-group>
+  <wa-tab slot="nav" panel="kv">KV Store</wa-tab>
+  <wa-tab-panel name="kv">
     <div class="m-2">
       <div class="columns is-align-items-end mb-3">
         <div class="column">
-          <sl-input
+          <wa-input
             label="Search"
             type="search"
             id="kvSearchInput"
             placeholder="Search key or value"
-            clearable>
-            <sl-icon name="search" slot="prefix"></sl-icon>
-          </sl-input>
+            with-clear>
+            <wa-icon name="search" slot="start"></wa-icon>
+          </wa-input>
         </div>
         <div class="column is-narrow is-flex is-align-items-center gap-2">
           <span class="tag is-info is-light" id="kvCountTag">0 entries</span>
-          <sl-button variant="default" onclick="refreshKvTable()">
-            <sl-icon slot="prefix" name="arrow-clockwise"></sl-icon>
+          <wa-button onclick="refreshKvTable()">
+            <wa-icon slot="start" name="arrow-clockwise"></wa-icon>
             Refresh
-          </sl-button>
-          <sl-button variant="primary" onclick="showCreateDialog()">
-            <sl-icon slot="prefix" name="plus-lg"></sl-icon>
+          </wa-button>
+          <wa-button variant="brand" onclick="showCreateDialog()">
+            <wa-icon slot="start" name="plus-lg"></wa-icon>
             Create
-          </sl-button>
+          </wa-button>
         </div>
       </div>
 
@@ -39,152 +41,162 @@
       <div id="kv-table"></div>
 
     </div>
-  </sl-tab-panel>
-</sl-tab-group>
+  </wa-tab-panel>
+</wa-tab-group>
 
 <!-- Create Entry Dialog -->
-<sl-dialog label="Add Key-Value Pair" id="createKvDialog">
+<wa-dialog label="Add Key-Value Pair" id="createKvDialog">
   <form id="createKvForm" onsubmit="handleCreateKv(event)">
     <div class="field mb-3">
-      <sl-input id="newKvKey" label="Key" placeholder="e.g. user_session_token" required></sl-input>
+      <wa-input id="newKvKey" label="Key" placeholder="e.g. user_session_token" required></wa-input>
     </div>
     <div class="field mb-4">
-      <sl-textarea id="newKvValue" label="Value" placeholder="Enter string value or JSON payload..." rows="4"></sl-textarea>
+      <wa-textarea id="newKvValue" label="Value" placeholder="Enter string value or JSON payload..." rows="4"></wa-textarea>
     </div>
     <div class="is-flex is-justify-content-end gap-2">
-      <sl-button variant="default" onclick="hideDialog('createKvDialog')">Cancel</sl-button>
-      <sl-button variant="primary" type="submit" id="createSubmitBtn">Save Entry</sl-button>
+      <wa-button onclick="hideDialog('createKvDialog')">Cancel</wa-button>
+      <wa-button variant="brand" type="submit" id="createSubmitBtn">Save Entry</wa-button>
     </div>
   </form>
-</sl-dialog>
+</wa-dialog>
 
 <!-- Edit Value Dialog -->
-<sl-dialog label="Edit Value" id="editKvDialog">
+<wa-dialog label="Edit Value" id="editKvDialog">
   <form id="editKvForm" onsubmit="handleEditKv(event)">
     <input type="hidden" id="editKvKeyOriginal" />
     <div class="field mb-3">
-      <sl-input id="editKvKeyDisplay" label="Key" readonly></sl-input>
+      <wa-input id="editKvKeyDisplay" label="Key" readonly></wa-input>
     </div>
     <div class="field mb-4">
-      <sl-textarea id="editKvValue" label="Value" rows="8" placeholder="Enter value..."></sl-textarea>
+      <wa-textarea id="editKvValue" label="Value" rows="8" placeholder="Enter value..."></wa-textarea>
     </div>
     <div class="is-flex is-justify-content-end gap-2">
-      <sl-button variant="default" onclick="hideDialog('editKvDialog')">Cancel</sl-button>
-      <sl-button variant="primary" type="submit" id="editSubmitBtn">Update Value</sl-button>
+      <wa-button onclick="hideDialog('editKvDialog')">Cancel</wa-button>
+      <wa-button variant="brand" type="submit" id="editSubmitBtn">Update Value</wa-button>
     </div>
   </form>
-</sl-dialog>
+</wa-dialog>
 
 <!-- Confirm Delete Dialog -->
-<sl-dialog label="Delete Key" id="deleteKvDialog">
+<wa-dialog label="Delete Key" id="deleteKvDialog">
   <p class="mb-4">Are you sure you want to delete the key <strong id="deleteKvKeyText"></strong>? This action cannot be undone.</p>
   <input type="hidden" id="deleteKvKey" />
   <div class="is-flex is-justify-content-end gap-2">
-    <sl-button variant="default" onclick="hideDialog('deleteKvDialog')">Cancel</sl-button>
-    <sl-button variant="danger" onclick="confirmDeleteKv()">Delete</sl-button>
+    <wa-button onclick="hideDialog('deleteKvDialog')">Cancel</wa-button>
+    <wa-button variant="danger" onclick="confirmDeleteKv()">Delete</wa-button>
   </div>
-</sl-dialog>
+</wa-dialog>
 
 <style>
   .gap-2 { gap: 0.5rem; }
 
   /* Ensure Tabulator uses flat styling consistent with RapidForge design system */
   .tabulator {
-    border: 1px solid var(--sl-color-neutral-200, #e1e4e8) !important;
+    border: 1px solid var(--wa-color-neutral-80, #e1e4e8) !important;
     border-radius: 4px;
     font-family: inherit;
     font-size: 0.875rem;
-    background-color: var(--sl-panel-background-color, #ffffff) !important;
+    background-color: var(--wa-color-surface-raised, #ffffff) !important;
     box-shadow: none !important;
   }
 
   .tabulator .tabulator-header {
-    background-color: var(--sl-color-neutral-50, #f8f9fa) !important;
-    color: var(--sl-color-neutral-900, #212529) !important;
-    border-bottom: 1px solid var(--sl-color-neutral-200, #e1e4e8) !important;
+    background-color: var(--wa-color-neutral-95, #f8f9fa) !important;
+    color: var(--wa-color-neutral-10, #212529) !important;
+    border-bottom: 1px solid var(--wa-color-neutral-80, #e1e4e8) !important;
     font-weight: 600;
   }
 
   .tabulator .tabulator-header .tabulator-col {
     background-color: transparent !important;
-    border-right: 1px solid var(--sl-color-neutral-200, #e1e4e8) !important;
+    border-right: 1px solid var(--wa-color-neutral-80, #e1e4e8) !important;
   }
 
   .tabulator .tabulator-row {
-    background-color: var(--sl-panel-background-color, #ffffff) !important;
-    color: var(--sl-color-neutral-900, #212529) !important;
-    border-bottom: 1px solid var(--sl-color-neutral-200, #e1e4e8) !important;
+    background-color: var(--wa-color-surface-raised, #ffffff) !important;
+    color: var(--wa-color-neutral-10, #212529) !important;
+    border-bottom: 1px solid var(--wa-color-neutral-80, #e1e4e8) !important;
   }
 
   .tabulator .tabulator-row.tabulator-row-even {
-    background-color: var(--sl-color-neutral-50, #fafafa) !important;
+    background-color: var(--wa-color-neutral-95, #fafafa) !important;
   }
 
   .tabulator .tabulator-row:hover {
-    background-color: var(--sl-color-neutral-100, #f1f3f5) !important;
+    background-color: var(--wa-color-neutral-90, #f1f3f5) !important;
   }
 
   .tabulator .tabulator-footer {
-    background-color: var(--sl-color-neutral-50, #f8f9fa) !important;
-    color: var(--sl-color-neutral-900, #212529) !important;
-    border-top: 1px solid var(--sl-color-neutral-200, #e1e4e8) !important;
+    background-color: var(--wa-color-neutral-95, #f8f9fa) !important;
+    color: var(--wa-color-neutral-10, #212529) !important;
+    border-top: 1px solid var(--wa-color-neutral-80, #e1e4e8) !important;
   }
 
   .tabulator .tabulator-footer .tabulator-page {
     border-radius: 4px;
-    border: 1px solid var(--sl-color-neutral-300, #dee2e6);
+    border: 1px solid var(--wa-color-neutral-70, #dee2e6);
     background-color: #ffffff;
   }
 
   .tabulator .tabulator-footer .tabulator-page.active {
-    background-color: var(--sl-color-primary-600, #0284c7) !important;
+    background-color: var(--wa-color-brand-40, #0284c7) !important;
     color: #ffffff !important;
-    border-color: var(--sl-color-primary-600, #0284c7) !important;
+    border-color: var(--wa-color-brand-40, #0284c7) !important;
   }
 
   /* Dark mode theme consistency */
-  .sl-theme-dark .tabulator {
-    background-color: var(--sl-panel-background-color, #181825) !important;
+  .wa-dark .tabulator {
+    background-color: var(--wa-color-surface-raised, #181825) !important;
     color: #cdd6f4 !important;
     border-color: #313244 !important;
     box-shadow: none !important;
   }
 
-  .sl-theme-dark .tabulator .tabulator-header {
+  .wa-dark .tabulator .tabulator-header {
     background-color: #11111b !important;
     color: #cdd6f4 !important;
     border-bottom: 1px solid #313244 !important;
   }
 
-  .sl-theme-dark .tabulator .tabulator-header .tabulator-col {
+  .wa-dark .tabulator .tabulator-header .tabulator-col {
     background-color: transparent !important;
     border-right: 1px solid #313244 !important;
   }
 
-  .sl-theme-dark .tabulator .tabulator-row {
+  .wa-dark .tabulator .tabulator-row {
     background-color: #181825 !important;
     color: #cdd6f4 !important;
     border-bottom: 1px solid #313244 !important;
   }
 
-  .sl-theme-dark .tabulator .tabulator-row.tabulator-row-even {
+  .wa-dark .tabulator .tabulator-row.tabulator-row-even {
     background-color: #1e1e2e !important;
   }
 
-  .sl-theme-dark .tabulator .tabulator-row:hover {
+  .wa-dark .tabulator .tabulator-row:hover {
     background-color: #313244 !important;
   }
 
-  .sl-theme-dark .tabulator .tabulator-footer {
+  .wa-dark .tabulator .tabulator-footer {
     background-color: #11111b !important;
     color: #cdd6f4 !important;
     border-top: 1px solid #313244 !important;
   }
 
-  .sl-theme-dark .tabulator .tabulator-footer .tabulator-page {
+  .wa-dark .tabulator .tabulator-footer .tabulator-page {
     border-color: #313244;
     background-color: #1e1e2e;
     color: #cdd6f4;
+  }
+
+  /* Web Awesome's native.css stretches bare form controls to 100% width and
+     restyles them, which blew Tabulator's page-size <select> out of the footer. */
+  .tabulator .tabulator-page-size {
+    width: auto;
+    min-width: 3.75rem;
+    padding: 2px 4px;
+    font-size: var(--wa-font-size-xs);
+    line-height: 1.25;
   }
 
   .tabulator-cell-editable {
@@ -206,7 +218,7 @@
     // Setup global search filter
     const searchInput = document.getElementById('kvSearchInput');
     if (searchInput) {
-      searchInput.addEventListener('sl-input', function (e) {
+      searchInput.addEventListener('input', function (e) {
         const val = e.target.value;
         if (kvTable) {
           if (!val) {
@@ -242,7 +254,7 @@
           widthGrow: 1,
           formatter: function (cell) {
             const val = cell.getValue() || '';
-            return `<strong style="font-family: monospace; color: var(--sl-color-primary-600);">${escapeHtml(val)}</strong>`;
+            return `<strong style="font-family: monospace; color: var(--wa-color-text-link);">${escapeHtml(val)}</strong>`;
           }
         },
         {
@@ -269,9 +281,9 @@
             const encodedKey = encodeURIComponent(rowData.key || '');
             return `
               <div class="is-flex gap-2 is-justify-content-center">
-                <sl-icon-button name="pencil" label="Edit" onclick="openEditModal('${encodedKey}')"></sl-icon-button>
-                <sl-icon-button name="copy" label="Copy Value" onclick="copyValue('${encodedKey}')"></sl-icon-button>
-                <sl-icon-button name="trash" label="Delete" style="color: var(--sl-color-danger-600);" onclick="openDeleteModal('${encodedKey}')"></sl-icon-button>
+                <wa-button size="s" onclick="openEditModal('${encodedKey}')"><wa-icon name="pencil" label="Edit"></wa-icon></wa-button>
+                <wa-button size="s" onclick="copyValue('${encodedKey}')"><wa-icon name="copy" label="Copy Value"></wa-icon></wa-button>
+                <wa-button size="s" style="color: var(--wa-color-danger-40);" onclick="openDeleteModal('${encodedKey}')"><wa-icon name="trash" label="Delete"></wa-icon></wa-button>
               </div>
             `;
           }
@@ -439,35 +451,24 @@
 
   function showDialog(id) {
     const dialog = document.getElementById(id);
-    if (dialog) dialog.show();
+    if (dialog) dialog.open = true;
   }
 
   function hideDialog(id) {
     const dialog = document.getElementById(id);
-    if (dialog) dialog.hide();
+    if (dialog) dialog.open = false;
   }
 
-  function showAlert(message, variant = 'primary') {
+  function showAlert(message, variant = 'brand') {
     const container = document.getElementById('alertContainer');
     if (!container) return;
-
-    const alert = document.createElement('sl-alert');
-    alert.variant = variant;
-    alert.duration = 4000;
-    alert.closable = true;
 
     let iconName = 'info-circle';
     if (variant === 'success') iconName = 'check-circle';
     if (variant === 'danger') iconName = 'exclamation-octagon';
     if (variant === 'warning') iconName = 'exclamation-triangle';
 
-    alert.innerHTML = `
-      <sl-icon slot="icon" name="${iconName}"></sl-icon>
-      ${escapeHtml(message)}
-    `;
-
-    container.appendChild(alert);
-    alert.toast();
+    rfNotify(message, variant, container, {timeout: 4000, icon: iconName});
   }
 
   function escapeHtml(str) {

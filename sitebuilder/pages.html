@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" >
+<html lang="en" class="wa-theme-shoelace wa-palette-shoelace wa-light">
   <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,7 @@
 
   <link
     rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/bulma@1.0.0/css/bulma.min.css"
+    href="/static/css/bulma.1.0.0.min.css"
   >
 </head>
   <body>
@@ -36,7 +36,7 @@ function setTheme(theme) {
         document
             .documentElement
             .classList
-            .add('sl-theme-dark');
+            .add('wa-dark');
         document
             .documentElement
             .setAttribute('data-theme', 'dark');
@@ -48,12 +48,12 @@ function setTheme(theme) {
         document
             .documentElement
             .classList
-            .remove('sl-theme-light');
+            .remove('wa-light');
     } else {
         document
             .documentElement
             .classList
-            .add('sl-theme-light');
+            .add('wa-light');
         document
             .documentElement
             .setAttribute('data-theme', 'light');
@@ -65,7 +65,7 @@ function setTheme(theme) {
         document
             .documentElement
             .classList
-            .remove('sl-theme-dark');
+            .remove('wa-dark');
     }
 
     localStorage.setItem('theme', theme);

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="wa-theme-shoelace wa-palette-shoelace wa-light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,17 +9,17 @@
     </style>
   <link
     rel="stylesheet"
-    id="light-theme"
-    href="/static/css/shoelace.2.16.0.light.css"
+    href="/static/vendor/webawesome/3.15.0/styles/webawesome.css"
   />
+  <!-- Provides the wa-theme-shoelace / wa-palette-shoelace classes below -->
   <link
     rel="stylesheet"
-    id="dark-theme"
-    href="/static/css/shoelace.2.16.0.dark.css"
-    onload="document.documentElement.classList.add('sl-theme-dark');"
-  >
+    href="/static/vendor/webawesome/3.15.0/styles/themes/shoelace.css"
+  />
+  <link rel="stylesheet" href="/static/css/webawesome-base.css" />
 
-   <script type="module" src="/static/javascript/shoelace-autoloader.2.16.0.js"></script>
+   <script type="module" src="/static/javascript/webawesome-init.js"></script>
+   <script type="module" src="/static/vendor/webawesome/3.15.0/webawesome.loader.js"></script>
   </head>
   <body hx-ext="response-targets">
     <div>
@@ -36,37 +36,37 @@
       "
     >
       {{if .isDemoMode}}
-      <sl-alert variant="warning" open style="max-width: 500px;">
-        <sl-icon slot="icon" name="exclamation-triangle"></sl-icon>
+      <wa-callout variant="warning" style="max-width: 500px;">
+        <wa-icon slot="icon" name="exclamation-triangle"></wa-icon>
         <strong>🔄 Demo Environment</strong><br />
         This environment auto-resets every 30 minutes.<br />
         <strong>Login:</strong> test / test<br />
         All changes are temporary and will not persist.
-      </sl-alert>
+      </wa-callout>
       {{end}}
-      <sl-card style="width: 300px">
+      <wa-card style="width: 300px">
         <h1 slot="header">Login</h1>
         <form id="login-form"
               hx-post="/login?next={{ .next }}"
               hx-include="[name]"
               hx-target="#response"
               hx-target-error="#response">
-          <sl-input name="username" label="Username" required></sl-input>
-          <sl-input
+          <wa-input name="username" label="Username" required></wa-input>
+          <wa-input
             name="password"
             type="password"
             label="Password"
             password-toggle
             required
-          ></sl-input>
-          <sl-button
+          ></wa-input>
+          <wa-button
             type="submit"
-            variant="primary"
+            variant="brand"
             style="margin-top: 1rem; width: 100%"
-            >Login</sl-button
+            >Login</wa-button
           >
         </form>
-      </sl-card>
+      </wa-card>
     </div>
     </div>
     <script src="/static/javascript/theme.js"></script>

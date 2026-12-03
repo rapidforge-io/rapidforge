@@ -1,92 +1,89 @@
 {{ define "title" }}{{defaultString .periodicTask.Name "periodicTask"}}{{end }} {{define "content.html"}}
 
 <div class="is-flex is-align-items-baseline">
-<sl-icon-button name="arrow-left" id="backButton" label="Block" href="/blocks/{{.periodicTask.BlockID}}"></sl-icon-button>
+<wa-button id="backButton" href="/blocks/{{.periodicTask.BlockID}}"><wa-icon name="arrow-left" label="Block"></wa-icon></wa-button>
 {{ template "editableTitle" .editableComponentParams }}
 </div>
 
-<sl-dialog label="cURL Command Generator" id="curlGenerator" style="--width: 550px;">
-    <div>
-            <sl-select size="small" label="HTTP Method" id="method" value="GET">
-                <sl-option value="GET">GET</sl-option>
-                <sl-option value="POST">POST</sl-option>
-                <sl-option value="PUT">PUT</sl-option>
-                <sl-option value="DELETE">DELETE</sl-option>
-                <sl-option value="PATCH">PATCH</sl-option>
-            </sl-select>
+<wa-dialog label="cURL Command Generator" id="curlGenerator" style="--width: 550px;">
+  <div class="rf-field-stack rf-curl">
+    <wa-select size="s" label="HTTP Method" id="method" value="GET">
+      <wa-option value="GET">GET</wa-option>
+      <wa-option value="POST">POST</wa-option>
+      <wa-option value="PUT">PUT</wa-option>
+      <wa-option value="DELETE">DELETE</wa-option>
+      <wa-option value="PATCH">PATCH</wa-option>
+    </wa-select>
 
-            <sl-input
-              clearable
-              size="small"
-              type="url"
-              label="Request URL"
-              id="url"
-              sl-change="reportValidity()"
-              placeholder="https://example.com/api"></sl-input>
+    <wa-input
+      with-clear
+      size="s"
+      type="url"
+      label="Request URL"
+      id="url"
+      onchange="reportValidity()"
+      placeholder="https://example.com/api"
+    ></wa-input>
 
-            <sl-select size="small" label="Content-Type" id="content-type">
-                <sl-option value="application/json">application/json</sl-option>
-                <sl-option value="application/x-www-form-urlencoded">application/x-www-form-urlencoded</sl-option>
-                <sl-option value="text/plain">text/plain</sl-option>
-                <sl-option value="custom">Custom</sl-option>
-            </sl-select>
+    <wa-select size="s" label="Content-Type" id="content-type">
+      <wa-option value="application/json">application/json</wa-option>
+      <wa-option value="application/x-www-form-urlencoded">application/x-www-form-urlencoded</wa-option>
+      <wa-option value="text/plain">text/plain</wa-option>
+      <wa-option value="custom">Custom</wa-option>
+    </wa-select>
 
-            <sl-input size="small"label="Custom Content-Type" id="custom-content-type" style="display: none;"></sl-input>
+    <wa-input size="s" label="Custom Content-Type" id="custom-content-type" style="display: none;"></wa-input>
 
-            <div id="headers-section">
-                <h4 class="mt-2">Headers</h4>
-                <div class="is-flex mb-10 header-row" style="gap: 10px;">
-                    <sl-input size="small" label="Header Name" class="header-name"></sl-input>
-                    <sl-input size="small" label="Header Value" class="header-value"></sl-input>
-                    <sl-button size="small" variant="danger" class="pt-5 remove-header">Remove</sl-button>
-                </div>
-
-                <div class="mt-2 mb-2">
-                    <sl-button size="small" id="add-header" variant="primary">Add Header</sl-button>
-                </div>
-            </div>
-
-            <sl-textarea size="small" label="Body (for POST/PUT)" id="request-body" rows="4" clearable></sl-textarea>
-
-            <sl-checkbox id="verbose">Verbose</sl-checkbox>
-            <sl-checkbox id="insecure">Insecure (skip SSL)</sl-checkbox>
-
-            <sl-input size="small" label="Timeout (seconds)" id="timeout" type="number" min="0"></sl-input>
-
-            <div class="mt-2 mb-2">
-              <sl-button size="small" variant="primary" id="generate-curl">Generate cURL</sl-button>
-              <sl-button size="small" id="clear-fields">Clear</sl-button>
-            </div>
-
-
-        <div class="is-flex is-align-items-center">
-        <div>
-        <code id="curl-output">
-            //output
-        </code>
+    <div id="headers-section">
+      <h4>Headers</h4>
+      <div id="header-rows">
+        <div class="header-row rf-header-row">
+          <wa-input size="s" label="Header Name" class="header-name"></wa-input>
+          <wa-input size="s" label="Header Value" class="header-value"></wa-input>
+          <wa-button size="s" variant="danger" class="remove-header">Remove</wa-button>
         </div>
-        <div>
-        <sl-copy-button from="curl-output.value" class="copy-code-button"></sl-copy-button>
-        </div>
-        </div>
-        </div>
-</sl-dialog>
+      </div>
+      <div class="rf-header-add">
+        <wa-button size="s" id="add-header" variant="brand">Add Header</wa-button>
+      </div>
+    </div>
 
-<sl-tab-group id="periodicTaskTabGroup" class="rf-editor-tabs">
-  <sl-tab slot="nav" panel="editor">Editor</sl-tab>
-  <sl-tab slot="nav" panel="settings">Settings</sl-tab>
-  <sl-tab slot="nav" panel="eventLogs" hx-get="/events/{{.Type}}/{{.periodicTask.ID}}" hx-target="#eventList" hx-trigger="click">Event Logs</sl-tab>
+    <wa-textarea size="s" label="Body (for POST/PUT)" id="request-body" rows="4"></wa-textarea>
 
-  <sl-tab-panel name="editor" class="rf-editor-panel">
+    <div class="rf-check-row">
+      <wa-checkbox id="verbose">Verbose</wa-checkbox>
+      <wa-checkbox id="insecure">Insecure (skip SSL)</wa-checkbox>
+    </div>
+
+    <wa-input size="s" label="Timeout (seconds)" id="timeout" type="number" min="0"></wa-input>
+
+    <div class="rf-curl-actions">
+      <wa-button size="s" variant="brand" id="generate-curl">Generate cURL</wa-button>
+      <wa-button size="s" id="clear-fields">Clear</wa-button>
+    </div>
+
+    <div class="rf-curl-output">
+      <code id="curl-output">//output</code>
+      <wa-copy-button from="curl-output" class="copy-code-button"></wa-copy-button>
+    </div>
+  </div>
+</wa-dialog>
+
+<wa-tab-group id="periodicTaskTabGroup" class="rf-editor-tabs">
+  <wa-tab slot="nav" panel="editor">Editor</wa-tab>
+  <wa-tab slot="nav" panel="settings">Settings</wa-tab>
+  <wa-tab slot="nav" panel="eventLogs" hx-get="/events/{{.Type}}/{{.periodicTask.ID}}" hx-target="#eventList" hx-trigger="click">Event Logs</wa-tab>
+
+  <wa-tab-panel name="editor" class="rf-editor-panel">
     <div class="rf-editor-shell">
     <div id="alertBox"></div>
     <div class="is-flex is-flex-direction-row is-align-items-flex-end m-2 is-justify-content-space-between rf-editor-toolbar">
       <div class="is-flex is-flex-direction-row is-align-items-end">
-        <sl-input placeholder="{{defaultString .periodicTask.Name ""}}" label="Name" disabled>
-        </sl-input>
-        <sl-button
+        <wa-input placeholder="{{defaultString .periodicTask.Name ""}}" label="Name" disabled>
+        </wa-input>
+        <wa-button
           class="ml-2"
-          variant="primary"
+          variant="brand"
           hx-patch="/periodic_tasks/{{.periodicTask.ID}}"
           hx-include="#periodicTaskTabGroup [name]"
           hx-target="#alertBox"
@@ -94,26 +91,26 @@
           hx-vals="js:{editor: getEditorVal(), onFailScript: getOnFailEditorVal(), onFailEnabled: getOnFailEnabled()}"
         >
           Save
-        </sl-button>
-        <sl-button class="ml-2" variant="success" id="runPeriodicNowBtn">
-          <sl-icon slot="prefix" name="play-fill"></sl-icon>
+        </wa-button>
+        <wa-button class="ml-2" variant="success" id="runPeriodicNowBtn">
+          <wa-icon slot="start" name="play-fill"></wa-icon>
           Run Now
-        </sl-button>
+        </wa-button>
       </div>
       <div>
-      <sl-icon-button id="codeHelperToggle" name="question-circle" aria-label="Show help"></sl-icon-button>
+      <wa-button id="codeHelperToggle"><wa-icon name="question-circle" label="Show help"></wa-icon></wa-button>
       </div>
     </div>
 
       <div class="is-flex m-2 rf-editor-meta">
-     <sl-select id="programType" name="programType" size="small" value={{.programType}}>
-       <sl-option value="bash">Bash</sl-option>
-       <sl-option value="lua">Lua</sl-option>
-       <sl-option value="mruby">mRuby</sl-option>
-     </sl-select>
+     <wa-select id="programType" name="programType" size="s" value={{.programType}}>
+       <wa-option value="bash">Bash</wa-option>
+       <wa-option value="lua">Lua</wa-option>
+       <wa-option value="mruby">mRuby</wa-option>
+     </wa-select>
       {{ if .showCurlGenerator }}
         <div id="curlGeneratorContainer" class="is-flex ml-2">
-         <sl-button size="small" onclick="curlGeneratorDialog.show()">cURL Generator</sl-button>
+         <wa-button size="s" onclick="curlGeneratorDialog.open = true">cURL Generator</wa-button>
         </div>
       {{end}}
     </div>
@@ -124,132 +121,130 @@
       {{template "cheatsheet.html" }}
     </div>
     </div>
-  </sl-tab-panel>
-  <sl-tab-panel name="settings">
+  </wa-tab-panel>
+  <wa-tab-panel name="settings">
     <div id="alertBoxSettings"></div>
     <form id="periodicTaskConfig"
           hx-patch="/periodic_tasks/{{.periodicTask.ID}}"
           hx-include="#periodicTaskConfig [name]"
           hx-vals="js:{editor: getEditorVal(), onFailScript: getOnFailEditorVal(), onFailEnabled: getOnFailEnabled(), programType: document.getElementById('programType').value}"
           hx-target="#alertBoxSettings">
-      <div class="is-flex is-justify-content-space-between">
-        <div
-          class="is-flex is-flex-direction-row is-align-items-flex-center m-2"
-        >
-          <div class="ml-2 pt-2 is-align-self-center is-flex">
-           <sl-radio-group name="active" value={{.periodicTask.Active}}>
-                <sl-radio-button value=false>Disabled</sl-radio-button>
-                <sl-radio-button value=true>Enabled</sl-radio-button>
-            </sl-radio-group>
+      <div class="m-2 is-flex is-justify-content-space-between" style="align-items: flex-end;">
+        <div class="is-flex is-flex-direction-row" style="align-items: flex-end; gap: 1rem;">
+          <div>
+            <wa-radio-group name="active" value={{.periodicTask.Active}} orientation="horizontal">
+                <wa-radio appearance="button" value=false>Disabled</wa-radio>
+                <wa-radio appearance="button" value=true>Enabled</wa-radio>
+            </wa-radio-group>
           </div>
         </div>
 
-        <div class="ml-10 pt-2 is-align-self-center is-flex">
-          <sl-button
+        <div class="is-flex">
+          <wa-button
                      id="saveButton"
                      hx-patch="/periodic_tasks/{{.periodicTask.ID}}"
                      hx-vals="js:{onFailScript: getOnFailEditorVal()}"
-                     variant="primary">Save</sl-button>
+                     variant="brand">Save</wa-button>
         </div>
       </div>
 
       <div class="m-2">
-        <sl-details summary="Cron">
-          <sl-input
+        <wa-details summary="Cron">
+          <wa-input
             name="cron"
-            size="small"
+            size="s"
             id="cron"
             label="Cron expression"
             value={{defaultString .periodicTask.Cron "*/5 * * * *"}}
-          ></sl-input>
-        </sl-details>
+          ></wa-input>
+        </wa-details>
       </div>
 
       <div class="m-2">
-        <sl-details summary="Name">
-          <sl-input
-            size="small"
+        <wa-details summary="Name">
+          <wa-input
+            size="s"
             name="name"
             value={{defaultString .periodicTask.Name "No name"}}
-          ></sl-input>
-        </sl-details>
+          ></wa-input>
+        </wa-details>
       </div>
 
       <div class="m-2">
-        <sl-details summary="Description">
-          <sl-textarea
+        <wa-details summary="Description">
+          <wa-textarea
             name="description"
             value={{defaultString .periodicTask.Description "No description"}}
-          ></sl-textarea>
-        </sl-details>
+          ></wa-textarea>
+        </wa-details>
       </div>
 
       <div class="m-2">
-        <sl-details summary="Environment Variables">
-          <sl-textarea
+        <wa-details summary="Environment Variables">
+          <wa-textarea
             name="env"
             label="Write environments variable here to make them accessible in script"
             value={{defaultString .periodicTask.EnvVariables "key=value"}}
-          ></sl-textarea>
-        </sl-details>
+          ></wa-textarea>
+        </wa-details>
       </div>
 
       <div class="m-2">
-        <sl-details summary="On Fail Script">
-          <p style="margin-bottom: 1rem; color: var(--sl-color-neutral-600); font-size: var(--sl-font-size-small);">
+        <wa-details summary="On Fail Script">
+          <p style="margin-bottom: 1rem; color: var(--wa-color-neutral-40); font-size: var(--wa-font-size-s);">
             This script will be executed when the main script fails (exits with non-zero code).
             Available environment variables: FAILURE_EXIT_CODE, FAILURE_OUTPUT, FAILURE_ERROR, TASK_ID
           </p>
 
-          <sl-switch name="onFailEnabled" id="onFailEnabled" style="margin-bottom: 1rem;" {{ if .periodicTask.OnFailEnabled }}checked{{ end }}>Enable On-Fail Script</sl-switch>
-          <sl-select id="onFailScriptType" name="onFailScriptType" size="small" label="Script Type" value={{defaultString .periodicTask.OnFailScriptType "bash"}} style="margin-bottom: 1rem;">
-            <sl-option value="bash">Bash</sl-option>
-            <sl-option value="lua">Lua</sl-option>
-            <sl-option value="mruby">mRuby</sl-option>
-          </sl-select>
+          <wa-switch name="onFailEnabled" id="onFailEnabled" style="margin-bottom: 1rem;" {{ if .periodicTask.OnFailEnabled }}checked{{ end }}>Enable On-Fail Script</wa-switch>
+          <wa-select id="onFailScriptType" name="onFailScriptType" size="s" label="Script Type" value={{defaultString .periodicTask.OnFailScriptType "bash"}} style="margin-bottom: 1rem;">
+            <wa-option value="bash">Bash</wa-option>
+            <wa-option value="lua">Lua</wa-option>
+            <wa-option value="mruby">mRuby</wa-option>
+          </wa-select>
 
-          <div id="onFailEditor" name="onFailScript" style="height: 300px; border: 1px solid var(--sl-color-neutral-300); border-radius: var(--sl-border-radius-medium);"></div>
-        </sl-details>
+          <div id="onFailEditor" name="onFailScript" style="height: 300px; border: 1px solid var(--wa-color-neutral-70); border-radius: var(--wa-border-radius-m);"></div>
+        </wa-details>
       </div>
     </form>
-  </sl-tab-panel>
-  <sl-tab-panel name="eventLogs">
+  </wa-tab-panel>
+  <wa-tab-panel name="eventLogs">
     <div id="eventList"></div>
-  </sl-tab-panel>
-</sl-tab-group>
+  </wa-tab-panel>
+</wa-tab-group>
 
-<sl-dialog label="Run Periodic Task Now" id="runPeriodicNowDialog" class="rf-run-now-dialog" style="--width: min(1100px, 92vw);">
+<wa-dialog label="Run Periodic Task Now" id="runPeriodicNowDialog" class="rf-run-now-dialog" style="--width: min(1100px, 92vw);">
   <div class="rf-run-now-modal">
     <div id="runPeriodicConfigureView" class="rf-run-now-view">
-      <sl-textarea
+      <wa-textarea
         id="runPeriodicEnvOverrides"
         label="Environment Overrides (one per line, KEY=VALUE)"
         rows="6"
         placeholder="MODE=test&#10;ACCOUNT_ID=123"
-      ></sl-textarea>
+      ></wa-textarea>
 
       <div class="rf-run-now-actions">
-        <sl-button variant="primary" id="executePeriodicNowBtn">
-          <sl-icon slot="prefix" name="play-fill"></sl-icon>
+        <wa-button variant="brand" id="executePeriodicNowBtn">
+          <wa-icon slot="start" name="play-fill"></wa-icon>
           Execute
-        </sl-button>
+        </wa-button>
         <div class="rf-run-now-actions-right">
-          <sl-button variant="default" data-run-now-close>Close</sl-button>
+          <wa-button data-run-now-close>Close</wa-button>
         </div>
       </div>
     </div>
 
     <div id="runPeriodicResultView" class="rf-run-now-view" style="display:none;">
-      <sl-alert id="runPeriodicResultAlert" class="rf-run-now-summary" variant="primary" style="display:none;"></sl-alert>
+      <wa-callout id="runPeriodicResultAlert" class="rf-run-now-summary" variant="brand" style="display:none;"></wa-callout>
 
       <div class="rf-run-now-actions">
-        <sl-button variant="primary" id="rerunPeriodicNowBtn">
-          <sl-icon slot="prefix" name="play-fill"></sl-icon>
+        <wa-button variant="brand" id="rerunPeriodicNowBtn">
+          <wa-icon slot="start" name="play-fill"></wa-icon>
           Run Again
-        </sl-button>
+        </wa-button>
         <div class="rf-run-now-actions-right">
-          <sl-button variant="default" id="backPeriodicToInputsBtn">Back to Inputs</sl-button>
-          <sl-button variant="default" data-run-now-close>Close</sl-button>
+          <wa-button id="backPeriodicToInputsBtn">Back to Inputs</wa-button>
+          <wa-button data-run-now-close>Close</wa-button>
         </div>
       </div>
 
@@ -269,7 +264,7 @@
       </div>
     </div>
   </div>
-</sl-dialog>
+</wa-dialog>
 
 <script src="/static/javascript/cronstrue.2.50.js" async></script>
 <script src="/static/javascript/curlgenerator.js"></script>
@@ -298,7 +293,7 @@
   }
   const cronInput = document.getElementById("cron");
   const saveButton = document.getElementById("saveButton");
-  cronInput.addEventListener('sl-input', function() {
+  cronInput.addEventListener('input', function() {
   const cronValue = cronInput.value;
                 if (isValidCronExpression(cronValue)) {
                     cronInput.setAttribute('label', cronstrue.toString(cronValue, { verbose: true, use24HourTimeFormat: true }));
@@ -357,11 +352,11 @@
  window.getOnFailEditorVal = onFailEditor.getContent;
  window.getOnFailEnabled = getOnFailEnabled;
 
-  document.getElementById("onFailScriptType").addEventListener("sl-change", function (e) {
+  document.getElementById("onFailScriptType").addEventListener("change", function (e) {
     onFailEditor.switchMode(e.target.value);
   });
 
-  document.getElementById("programType").addEventListener("sl-change", function (e) {
+  document.getElementById("programType").addEventListener("change", function (e) {
     const programType = e.target.value;
     hideOrShowCurlGenerator(programType);
     editor.switchMode(programType);

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { BaseDrag, BaseSortable, ComponentHelper, OutsideClickHandler } from "./Components";
 import { useCanvasItems } from "./App";
 import { marked } from 'marked';
-import { SlTextarea } from "@shoelace-style/shoelace/dist/react";
+import { WaTextarea } from "@awesome.me/webawesome/dist/react";
 
 export function MarkdownContainer(props) {
   const { id, onCanvas, label, name, currentParent, markdown, active } = props;
@@ -52,14 +52,14 @@ export function MarkdownEditor(props) {
               updateProp(markdownContent);
             }}
           >
-            <SlTextarea
+            <WaTextarea
               value={
                 markdownContent !== undefined ? markdownContent : undefined
               }
               label="Markdown"
               style={{ fontFamily: "monospace" }}
               placeholder={"/* Write markdown code  */"}
-              onSlInput={async (e) => {
+              onInput={async (e) => {
                 const value = e.target.value;
 
                 if (value.length > 0) {

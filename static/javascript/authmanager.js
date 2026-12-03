@@ -1,3 +1,5 @@
+let tokenRowSeq = 0;
+
 export class AuthManager {
   constructor(config = {}) {
     this.tokens = config.initialTokens || [];
@@ -47,13 +49,11 @@ export class AuthManager {
 
     if (authEnabled && this.tokens.length === 0) {
       this.authWarning.style.display = 'block';
-      this.authWarning.open = true;
       if (this.saveButton) {
         this.saveButton.disabled = true;
       }
     } else {
       this.authWarning.style.display = 'none';
-      this.authWarning.open = false;
       if (this.saveButton) {
         this.saveButton.disabled = false;
       }
@@ -63,24 +63,25 @@ export class AuthManager {
   addToken(token, isUnsaved = false) {
     const tokenRow = document.createElement('div');
     tokenRow.className = 'token-row';
-    tokenRow.style.cssText = 'display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; background: var(--sl-color-neutral-50); border-radius: var(--sl-border-radius-medium);';
+    tokenRow.style.cssText = 'display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; background: var(--wa-color-neutral-95); border-radius: var(--wa-border-radius-m);';
     tokenRow.dataset.token = token;
     if (isUnsaved) {
       tokenRow.dataset.unsaved = 'true';
     }
 
     const maskedToken = this.maskToken(token);
-    const unsavedBadge = isUnsaved ? '<sl-badge variant="warning" pill style="margin-left: 0.5rem;">Unsaved</sl-badge>' : '';
+    const unsavedBadge = isUnsaved ? '<wa-badge variant="warning" pill style="margin-left: 0.5rem;">Unsaved</wa-badge>' : '';
 
+    // wa-tooltip no longer wraps its trigger: it points at it with `for`.
+    const copyId = `copyTokenBtn-${++tokenRowSeq}`;
+    const deleteId = `deleteTokenBtn-${tokenRowSeq}`;
     tokenRow.innerHTML = `
-      <sl-input value="${maskedToken}" password readonly style="flex: 1;" size="small"></sl-input>
+      <wa-input value="${maskedToken}" password readonly style="flex: 1;" size="s"></wa-input>
       ${unsavedBadge}
-      <sl-tooltip content="Copy Token">
-        <sl-icon-button name="copy-fill" class="copy-token-btn" size="small"></sl-icon-button>
-      </sl-tooltip>
-      <sl-tooltip content="Delete Token">
-        <sl-icon-button name="trash" class="delete-token-btn" size="small"></sl-icon-button>
-      </sl-tooltip>
+      <wa-button class="copy-token-btn" id="${copyId}" size="s"><wa-icon name="copy-fill" label="Copy token"></wa-icon></wa-button>
+      <wa-button class="delete-token-btn" id="${deleteId}" size="s"><wa-icon name="trash" label="Delete token"></wa-icon></wa-button>
+      <wa-tooltip for="${copyId}">Copy token</wa-tooltip>
+      <wa-tooltip for="${deleteId}">Delete token</wa-tooltip>
     `;
 
     this.tokensList.appendChild(tokenRow);
@@ -102,7 +103,7 @@ export class AuthManager {
   }
 
   updateTokenCount() {
-    const countBadge = document.querySelector('#activeTokensSection sl-badge');
+    const countBadge = document.querySelector('#activeTokensSection wa-badge');
     if (countBadge) {
       countBadge.textContent = this.tokens.length;
     }
@@ -110,7 +111,7 @@ export class AuthManager {
 
   clearUnsavedBadges() {
     document.querySelectorAll('.token-row[data-unsaved="true"]').forEach(row => {
-      const badge = row.querySelector('sl-badge');
+      const badge = row.querySelector('wa-badge');
       if (badge) {
         badge.remove();
       }
@@ -145,7 +146,7 @@ export class AuthManager {
       this.updateTokenCount();
     });
 
-    this.authEnabledCheckbox.addEventListener('sl-change', () => {
+    this.authEnabledCheckbox.addEventListener('change', () => {
       this.updateAuthConfigInput();
     });
 

@@ -1,19 +1,19 @@
 {{define "editableTitle"}}
 <div class="pt-1">
     <div>
-         <sl-alert  id="toastBox" variant="primary"> </sl-alert>
+         <div id="toastBox"></div>
          <div id="renameErr"></div>
         <div
             id="title-container"
             class="is-flex is-hidden is-flex-direction-row is-align-items-flex-end"
         >
             <div class="is-flex">
-                <h1 class="title is-3"><div id="blockTitle">{{defaultString (index . "Url") (index . "Field")}}</div></h1>
+                <h1 class="title is-4"><div id="blockTitle">{{defaultString (index . "Url") (index . "Field")}}</div></h1>
                 {{ if eq (index . "Type") "webhooks"}}
-                  <sl-copy-button from="blockTitle"></sl-copy-button>
+                  <wa-copy-button from="blockTitle"></wa-copy-button>
                 {{ end }}
                 <div onclick="hideShow()" class="ml-2" style="font-size: 20px;">
-                    <sl-icon name="pencil-square"></sl-icon>
+                    <wa-icon name="pencil-square"></wa-icon>
                 </div>
             </div>
         </div>
@@ -21,26 +21,26 @@
             id="input-container"
             class="is-hidden is-flex-direction-row is-align-items-stretch"
         >
-            <sl-input
+            <wa-input
                 id="titleInput"
                 name="name"
-                size="small"
+                size="s"
                 class="mr-2"
                 value="{{index . "Field"}}"
-            ></sl-input>
-            <sl-button
+            ></wa-input>
+            <wa-button
                 class="mr-2"
-                size="small"
+                size="s"
                 id="saveNameButton"
                 hx-patch="/rename/{{index . "Type"}}/{{index . "ID"}}"
                 hx-target="#blockTitle"
                 hx-target-error="#renameErr"
                 hx-vals='js:{val: document.getElementById("titleInput").value, type: "{{index . "Type"}}"}'
             >
-                <sl-icon name="floppy2"></sl-icon></sl-button>
-            <sl-button size="small" onclick="hideShow()">
-                <sl-icon name="x"></sl-icon
-            ></sl-button>
+                <wa-icon name="floppy2"></wa-icon></wa-button>
+            <wa-button size="s" onclick="hideShow()">
+                <wa-icon name="x"></wa-icon
+            ></wa-button>
         </div>
     </div>
 </div>
@@ -53,9 +53,7 @@
     }
 
     document.addEventListener("toastEvent", function(event) {
-        var toast = document.getElementById("toastBox");
-        toast.innerText = event.detail.message;
-        toast.toast();
+        rfNotify(event.detail.message, 'brand', document.getElementById("toastBox"), {icon: 'check-circle'});
     });
 
     document.addEventListener("htmx:afterRequest", handleAfterRequest);

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { SlInput, SlDropdown, SlMenu, SlMenuItem } from '@shoelace-style/shoelace/dist/react';
+import { WaInput, WaDropdown, WaDropdownItem } from '@awesome.me/webawesome/dist/react';
 import { useCanvasItems } from './App';
 
 export default function AutocompleteInput(props) {
@@ -17,24 +17,24 @@ export default function AutocompleteInput(props) {
         opt.toLowerCase().includes(inputVal.toLowerCase())
       );
       setFiltered(matches);
-      dropdownRef.current?.show();
+      dropdownRef.current.open = true;
     } else {
       setFiltered([]);
-      dropdownRef.current?.hide();
+      dropdownRef.current.open = false;
     }
   };
 
   const handleSelect = (val: string) => {
     handlePropOnChange("action", val);
     setFiltered([]);
-    dropdownRef.current?.hide();
+    dropdownRef.current.open = false;
   };
 
   return (
     <>
      <style>
     {`
-      sl-menu-item::part(base) {
+      wa-dropdown-item {
         max-width: 200px;
         white-space: nowrap;
         overflow: hidden;
@@ -42,25 +42,23 @@ export default function AutocompleteInput(props) {
       }
     `}
   </style>
-    <SlDropdown ref={dropdownRef} >
-      <SlInput
+    <WaDropdown ref={dropdownRef} >
+      <WaInput
         slot="trigger"
         value={value || ''}
-        size={"small"}
-        onSlInput={handleInput}
+        size={"s"}
+        onInput={handleInput}
         placeholder="Form Action"
-        clearable
+        with-clear
       />
-      {filtered.length > 0 && (
-        <SlMenu>
-          {filtered.map(item => (
-            <SlMenuItem key={item} onClick={() => handleSelect(`${pageMetaData.baseUrl}/webhook/${item}`)}>
-              {item}
-            </SlMenuItem>
-          ))}
-        </SlMenu>
-      )}
-    </SlDropdown>
+      {filtered.length > 0 &&
+        filtered.map(item => (
+          <WaDropdownItem key={item} onClick={() => handleSelect(`${pageMetaData.baseUrl}/webhook/${item}`)}>
+            {item}
+          </WaDropdownItem>
+        ))
+      }
+    </WaDropdown>
     </>
   );
 }

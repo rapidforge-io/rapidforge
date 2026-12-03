@@ -1,10 +1,10 @@
 {{ define "title" }}Blocks{{ end }}
 
 {{define "content.html"}}
-<h1 class="title is-3">Blocks</h1>
+<h1 class="title is-4">Blocks</h1>
 <div class="columns is-align-items-end">
     <div class="column">
-      <sl-input
+      <wa-input
        label="Search"
        type="search"
        placeholder="Search blocks by name or description"
@@ -13,13 +13,13 @@
        hx-target="#blockList"
        hx-target-error="#blockList"
        hx-trigger="keyup changed delay:500ms"
-       ></sl-input>
+       ></wa-input>
     </div>
     <div class="column">
-      <sl-button size="medium" variant="primary" hx-post="/blocks/create">Create Block</sl-button>
+      <wa-button size="m" variant="brand" hx-post="/blocks/create">Create Block</wa-button>
     </div>
 </div>
-<sl-divider></sl-divider>
+<wa-divider></wa-divider>
 <div id="alertBox" class="mb-2"></div>
 <div id="blockList" hx-get="/blocks/list" hx-trigger="load" hx-target="this">
    Loading...

@@ -1,28 +1,28 @@
 {{ define "title" }}Users{{end }} {{define "content.html"}}
 
 <div class="is-flex is-align-items-baseline">
-<sl-icon-button name="arrow-left" id="backButton" label="Blocks" href="/blocks"></sl-icon-button>
-<h1 class="title is-3">Users</h1>
+<wa-button id="backButton" href="/blocks"><wa-icon name="arrow-left" label="Blocks"></wa-icon></wa-button>
+<h1 class="title is-4">Users</h1>
 </div>
 
-<sl-tab-group>
-  <sl-tab slot="nav" panel="users">Users</sl-tab>
-  <sl-tab-panel name="users">
+<wa-tab-group>
+  <wa-tab slot="nav" panel="users">Users</wa-tab>
+  <wa-tab-panel name="users">
     <div class="m-2">
       <div class="columns is-align-items-end">
           <div class="column">
-          <sl-input label="Search"
+          <wa-input label="Search"
                     type="search"
                     hx-get="/users/search"
                     placeholder="Search user by username or email"
                     name="q"
                     hx-target="#entities"
-                    hx-trigger="keyup changed delay:500ms"></sl-input>
+                    hx-trigger="keyup changed delay:500ms"></wa-input>
         </div>
         <div class="column">
-          <sl-dropdown>
-            <sl-button id="create" slot="trigger"  onclick="showCreateUserDialog()" variant="primary">Create User</sl-button>
-          </sl-dropdown>
+          <wa-dropdown>
+            <wa-button id="create" slot="trigger"  onclick="showCreateUserDialog()" variant="brand">Create User</wa-button>
+          </wa-dropdown>
         </div>
       </div>
       <div class="is-flex is-flex-direction-column m-1">
@@ -35,48 +35,48 @@
       </div>
 
 
-     <sl-dialog label="New User" id="userCreateDialog" class="dialog-overview">
+     <wa-dialog label="New User" id="userCreateDialog" class="dialog-overview">
       <div id="alertNew" class="mb-2"></div>
-    <form hx-post="/users/new" id="formNew" hx-include="#formNew *[name]" hx-target="#alertNew" hx-target-error="#alertNew" hx-swap="innerHTML">
+    <form hx-post="/users/new" id="formNew" class="rf-field-stack" hx-include="#formNew *[name]" hx-target="#alertNew" hx-target-error="#alertNew" hx-swap="innerHTML">
         <div>
-           <sl-input label="Username" size="small" name="username" required></sl-input>
+           <wa-input label="Username" size="s" name="username" required></wa-input>
         </div>
         <div>
-          <sl-input label="Email" size="small" type="email" name="email"></sl-input>
+          <wa-input label="Email" size="s" type="email" name="email"></wa-input>
         </div>
         <div>
-          <sl-input type="password"
-                    size="small"
+          <wa-input type="password"
+                    size="s"
                     label="Password"
                     minlength="8"
-                    maxlength="30" name="password" id="password" password-toggle required></sl-input>
+                    maxlength="30" name="password" id="password" password-toggle required></wa-input>
         </div>
         <div>
-           <sl-select size="small" name="role" value="admin" label="Role">
-              <sl-option value="user">User</sl-option>
-              <sl-option value="admin">Admin</sl-option>
-           </sl-select>
+           <wa-select size="s" name="role" value="admin" label="Role">
+              <wa-option value="user">User</wa-option>
+              <wa-option value="admin">Admin</wa-option>
+           </wa-select>
         </div>
-        <div class="mt-2">
-          <sl-button variant="primary" size="small" id="createUserButton" type="submit">Create</sl-button>
+        <div>
+          <wa-button variant="brand" size="s" id="createUserButton" type="submit">Create</wa-button>
         </div>
     </form>
-     </sl-dialog>
+     </wa-dialog>
     </div>
-  </sl-tab-panel>
-</sl-tab-group>
+  </wa-tab-panel>
+</wa-tab-group>
 
 <script>
 
   const userCreateDialog = document.getElementById('userCreateDialog');
 
    function showCreateUserDialog() {
-    userCreateDialog.show();
+    userCreateDialog.open = true;
   }
 
   document.body.addEventListener('htmx:afterRequest', function(evt) {
     if (evt.detail.target.id === 'alertNew' && evt.detail.xhr.status === 200) {
-      userCreateDialog.hide();
+      userCreateDialog.open = false;
       window.location.reload();
     }
   });
