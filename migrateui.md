@@ -722,3 +722,156 @@ Verified on the shipped binary: `Save` right edge minus card right edge = **0**
 and `Save` bottom minus radio bottom = **0** on all three pages, in both
 directions of the settings form. Submitting still works: each page returns its
 success callout after the edit.
+
+## 22. Login page spacing and the info banners
+
+Two separate leftovers.
+
+**Login** (`views/login.html`, the only page that loads neither `main.css` nor
+Bulma) had its own micro-theme: `font-family: Arial`, a 300px card with a
+`41px` `h1` (WA's native heading size) and two form fields with **0px** between
+them plus a hand-added `margin-top: 1rem` on the button. Now:
+
+- body font is the app's Inter stack (Bulma's primary family, spelled out since
+  this page doesn't load Bulma),
+- the card heading is 24px like every other page title, with `font-family:
+  inherit` so WA's heading family doesn't creep in,
+- the form uses `.rf-field-stack` (12px), and the inline `margin-top` is gone.
+
+`.rf-field-stack` moved from `main.css` to `static/css/webawesome-base.css` so
+the login page gets it from the shared stylesheet (the app, the builder and the
+login form all load that one).
+
+**Info banners** (`handlers.go` ×3, `credential_handlers.go` ×1) are
+`wa-callout`s with a message and a "Create …" button:
+
+- the message div and the button div were flush — **0px** apart; the action row
+  now has `margin-top: 0.75rem` and stays centred under the message (it reads as
+  centred on the content column, ~20px right of the callout's geometric centre
+  because the icon column sits to the left),
+- `<wa-icon slot="icon">` was nested inside the message `<div>`, so it was never
+  assigned to the callout's icon slot (it rendered inline at the start of the
+  text). It is a direct child now and lands in the icon column,
+- WA centres the icon over the full callout height, which parked it between the
+  message and the button; `wa-callout::part(icon) { align-items: flex-start }`
+  puts it on the first line,
+- copy typos in the same strings: "…hits endpoint ." → "…hits the endpoint." and
+  "Pages are used generate user interface." → "…to generate a user interface."
+
+Not fixed, flagged: the `blocks` list banner is dead code — that branch builds
+the HTML and then falls through to the normal page render without writing it, so
+an install with zero blocks still shows a blank list. Same missing `return`
+pattern as the entities banner (which works only because it writes the fragment
+before falling through).
+
+## 23. Duplicate rename error was unreadable and killed the title
+
+Renaming a webhook to a URL another webhook already uses showed
+
+> constraint failed: UNIQUE constraint failed: webhooks.path (2067)
+
+in a **success-styled** (blue, check-mark) callout that appeared **above the page
+title**, and the title itself went blank.
+
+Three bugs in one path:
+
+1. **Raw driver error.** `renameHandler` passed `err.Error()` straight to the
+   UI. It now maps `UNIQUE constraint failed` to a sentence that names the field
+   and the collision (`duplicateNameMessage`): "That webhook URL is already used
+   by another webhook.", with a page/block/periodic-task variant. The real error
+   still goes to the log.
+2. **Wrong place, wrong colour.** The handler answered **200 with an empty body**
+   and an `HX-Trigger: toastEvent` header, so `editableTitle`'s listener rendered
+   it with `rfNotify(..., 'brand', …, {icon: 'check-circle'})` into `#toastBox` at
+   the top of the title block. It now answers 400 with `utils.AlertBox(Error, …)`,
+   which htmx routes to `hx-target-error="#renameErr"` — the field-level error
+   slot right under the input the person is typing in, styled as danger.
+   `#toastBox` and the `toastEvent` listener (single producer, single consumer)
+   are gone, and `utils.ToastHeader` was deleted with them.
+3. **The title vanished.** Because the error was a 200 with an empty body, htmx
+   swapped it into `hx-target="#blockTitle"`, wiping the name. A 4xx keeps the
+   target untouched, so the title stays and the edit field stays open with the
+   rejected value for correction.
+
+Separately, `utils.AlertBox` auto-dismissed **every** callout after 2s, which is
+too short to read a validation error (it also applied to "Invalid username or
+password"). Only `Success` alerts dismiss themselves now; errors stay until the
+next request replaces them. Verified: the rename error is still on screen after
+4s, the login error after 3s, while "Webhook updated" still disappears after 2s.
+
+Checked on the shipped binary: duplicate rename keeps the title, shows the danger
+callout under the input with the friendly message, fixed name saves normally, and
+all pages still render 200.
+
+## 24. Periodic task schedule: builder + cron, and two pre-existing bugs found on the way
+
+**Asked for:** a friendlier schedule input — write a cron expression *or* pick a
+frequency — with everything validated before it is accepted. Done in
+`views/periodic_task.html`:
+
+- A `wa-radio-group` switches between **Pick a schedule** and **Cron expression**.
+- The builder covers the shapes that account for real schedules: every N
+  minutes, every hour at minute M, daily at HH:MM, weekly on one or more
+  weekdays, monthly on a day, and yearly on a day in a chosen month. Each writes
+  a standard 5-field expression into the same `name="cron"` input (hidden in
+  builder mode), so the submitted field, the server contract and the stored data
+  are unchanged.
+- Numbers use `wa-number-input` with `min`/`max` and steppers, and the value is
+  normalised on change, so a pasted `10000000000000000000000000000000000000`
+  becomes `59` instead of being silently clamped in the expression while the
+  field still shows the garbage.
+- Weekly accepts several days (`wa-select multiple`, cron `1,3,5`); an empty
+  selection is refused ("Pick at least one day for a weekly schedule") rather
+  than quietly becoming "every day".
+- Monthly vs yearly: "Every month" picks a day of the month; "Every year" adds a
+  month select on top, so `30 7 15 6 *` reads "Runs on 15 June every year at
+  07:30" instead of asking for a month number.
+- Wording: the frequency is "Every N minutes" and its field "Minutes between
+  runs" (previously "Every few minutes" / "Every (minutes)").
+- **One statement, in plain words.** In builder mode the raw expression is not
+  shown at all (the input stays in the DOM, hidden, because it is what gets
+  submitted) and a single summary strip says what the schedule does:
+  "Runs every 5 minutes", "Runs every hour at :15", "Runs every Wednesday at
+  07:30", "Runs on day 15 of every month at 06:45". Those sentences are written
+  from the controls rather than `cronstrue`, whose verbose output repeats what
+  the fields already say ("every 5 minutes, every hour, every day").
+- In cron mode the expression is the input, and the same strip shows
+  `cronstrue`'s reading of it ("Runs at 07:30, only on Wednesday") as live
+  confirmation. This replaces the old trick of rewriting the field's *label* on
+  every keystroke.
+- An existing task opens in the matching mode: five expression shapes are parsed
+  back into the builder, anything else opens as the raw expression.
+- Two layers of validation: client-side the Save button is disabled and the
+  submit is blocked before htmx sees it (cronstrue's parser, plus a guard against
+  `* * * * *`), server-side the `cron` binding tag re-validates with `gronx` and
+  answers 400 "The schedule is not a valid cron expression."
+
+**Bug 1 — the cron validation had never run.** `models.PeriodicTaskFormData` had
+`validate:"cron"`, and `main.go` registered the rule on
+`binding.Validator.Engine()`. Both were true and still nothing validated, because:
+
+- gin v1.12 calls `validate.SetTagName("binding")`, so it only evaluates
+  `binding:"..."` tags — a `validate:"..."` tag is silently ignored (verified: a
+  form with `validate:"required"` and an empty value binds without error),
+- and the cast in `main.go` failed anyway: `utils` and `main` imported
+  `github.com/go-playground/validator` **v9** while gin uses **v10**, so
+  `binding.Validator.Engine().(*validator.Validate)` returned `ok == false` and the
+  registration was skipped. Both packages now use v10 (`go mod tidy` dropped v9),
+  and the one tag in the repo became `binding:"cron"`. A PATCH with
+  `99 99 * *` now returns 400 and leaves the stored value alone.
+
+**Bug 2 — the periodic task settings Save had never worked.** With the schedule
+UI in place, saving did nothing and the console showed
+`Cannot read properties of null (reading 'forEach')` from inside htmx. The form's
+`hx-vals` builds `{programType: document.getElementById('programType').value}`;
+the select rendered `value=ZgotmplZ` — html/template's marker for an unquoted
+attribute interpolation it refuses to emit — so `.value` was `null`, htmx's
+`FormData` conversion threw, and the request was never sent. Fixed by quoting the
+attribute, defaulting it (`defaultString .programType "bash"`, the legacy row in
+the test DB had an empty `programs.type`) and making the `hx-vals` expression
+null-safe in both `periodic_task.html` and `webhook.html`.
+
+Verified on the shipped binary: builder → cron → save → reload re-hydrates the
+same schedule; invalid expression disables Save and blocks the submit; the server
+rejects invalid cron with the friendly message while a valid one updates; the
+periodic settings Save returns "Periodic task updated"; all pages still 200.

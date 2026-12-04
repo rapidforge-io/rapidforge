@@ -103,7 +103,7 @@
     </div>
 
       <div class="is-flex m-2 rf-editor-meta">
-     <wa-select id="programType" name="programType" size="s" value={{.programType}}>
+     <wa-select id="programType" name="programType" size="s" value="{{ defaultString .programType "bash" }}">
        <wa-option value="bash">Bash</wa-option>
        <wa-option value="lua">Lua</wa-option>
        <wa-option value="mruby">mRuby</wa-option>
@@ -127,12 +127,12 @@
     <form id="periodicTaskConfig"
           hx-patch="/periodic_tasks/{{.periodicTask.ID}}"
           hx-include="#periodicTaskConfig [name]"
-          hx-vals="js:{editor: getEditorVal(), onFailScript: getOnFailEditorVal(), onFailEnabled: getOnFailEnabled(), programType: document.getElementById('programType').value}"
+          hx-vals="js:{editor: getEditorVal(), onFailScript: getOnFailEditorVal(), onFailEnabled: getOnFailEnabled(), programType: (document.getElementById('programType').value || 'bash')}"
           hx-target="#alertBoxSettings">
       <div class="m-2 is-flex is-justify-content-space-between" style="align-items: flex-end;">
         <div class="is-flex is-flex-direction-row" style="align-items: flex-end; gap: 1rem;">
           <div>
-            <wa-radio-group name="active" value={{.periodicTask.Active}} orientation="horizontal">
+            <wa-radio-group name="active" value="{{.periodicTask.Active}}" orientation="horizontal">
                 <wa-radio appearance="button" value=false>Disabled</wa-radio>
                 <wa-radio appearance="button" value=true>Enabled</wa-radio>
             </wa-radio-group>
@@ -149,14 +149,78 @@
       </div>
 
       <div class="m-2">
-        <wa-details summary="Cron">
-          <wa-input
-            name="cron"
-            size="s"
-            id="cron"
-            label="Cron expression"
-            value={{defaultString .periodicTask.Cron "*/5 * * * *"}}
-          ></wa-input>
+        <wa-details summary="Schedule">
+          <div class="rf-field-stack">
+            <wa-radio-group id="scheduleMode" size="s" orientation="horizontal" value="simple">
+              <wa-radio appearance="button" value="simple">Pick a schedule</wa-radio>
+              <wa-radio appearance="button" value="cron">Cron expression</wa-radio>
+            </wa-radio-group>
+
+            <div id="scheduleBuilder" class="rf-field-stack">
+              <wa-select id="scheduleFrequency" size="s" label="Runs" value="daily">
+                <wa-option value="minutes">Every N minutes</wa-option>
+                <wa-option value="hourly">Every hour</wa-option>
+                <wa-option value="daily">Every day</wa-option>
+                <wa-option value="weekly">Every week</wa-option>
+                <wa-option value="monthly">Every month</wa-option>
+                <wa-option value="yearly">Every year</wa-option>
+              </wa-select>
+
+              <div id="scheduleEveryRow">
+                <wa-number-input id="everyMinutes" size="s" min="1" max="59" step="1" label="Minutes between runs" value="5"></wa-number-input>
+              </div>
+
+              <div id="scheduleMinuteRow">
+                <wa-number-input id="atMinute" size="s" min="0" max="59" step="1" label="At minute" value="0"></wa-number-input>
+              </div>
+
+              <div id="scheduleTimeRow">
+                <wa-input id="atTime" size="s" type="time" label="At time" value="09:00"></wa-input>
+              </div>
+
+              <div id="scheduleWeekdayRow">
+                <wa-select id="weekday" size="s" label="On" multiple value="1">
+                  <wa-option value="1">Monday</wa-option>
+                  <wa-option value="2">Tuesday</wa-option>
+                  <wa-option value="3">Wednesday</wa-option>
+                  <wa-option value="4">Thursday</wa-option>
+                  <wa-option value="5">Friday</wa-option>
+                  <wa-option value="6">Saturday</wa-option>
+                  <wa-option value="0">Sunday</wa-option>
+                </wa-select>
+              </div>
+
+              <div id="scheduleMonthdayRow">
+                <wa-number-input id="monthday" size="s" min="1" max="31" step="1" label="On day of month" value="1"></wa-number-input>
+              </div>
+
+              <div id="scheduleMonthRow">
+                <wa-select id="month" size="s" label="In month" value="1">
+                  <wa-option value="1">January</wa-option>
+                  <wa-option value="2">February</wa-option>
+                  <wa-option value="3">March</wa-option>
+                  <wa-option value="4">April</wa-option>
+                  <wa-option value="5">May</wa-option>
+                  <wa-option value="6">June</wa-option>
+                  <wa-option value="7">July</wa-option>
+                  <wa-option value="8">August</wa-option>
+                  <wa-option value="9">September</wa-option>
+                  <wa-option value="10">October</wa-option>
+                  <wa-option value="11">November</wa-option>
+                  <wa-option value="12">December</wa-option>
+                </wa-select>
+              </div>
+            </div>
+
+            <wa-input
+              name="cron"
+              size="s"
+              id="cron"
+              label="Cron expression"
+              value={{defaultString .periodicTask.Cron "*/5 * * * *"}}
+            ></wa-input>
+            <p id="scheduleHint" class="rf-schedule-summary"></p>
+          </div>
         </wa-details>
       </div>
 
@@ -269,42 +333,230 @@
 <script src="/static/javascript/cronstrue.2.50.js" async></script>
 <script src="/static/javascript/curlgenerator.js"></script>
 <script>
-    function isValidCronExpression(expression) {
-            const normalizedExpression = expression.trim();
+  // Two ways to set the schedule: a builder that writes a standard 5-field cron
+  // expression, or the expression itself. The cron input stays the single field
+  // that is submitted, so the server keeps validating one thing.
+  function isValidCronExpression(expression) {
+    const normalized = (expression || '').trim();
 
-            if (normalizedExpression === '* * * * *') {
-                return false;
-            }
+    // Refuse the every-minute catch-all: it is almost always a mistake here.
+    if (normalized === '* * * * *') return false;
+    if (!normalized) return false;
+    if (typeof cronstrue === 'undefined') return null;
 
-            if (!normalizedExpression || typeof cronstrue === 'undefined') {
-                return false;
-            }
-
-            try {
-                cronstrue.toString(normalizedExpression, {
-                    throwExceptionOnParseError: true,
-                    verbose: true,
-                    use24HourTimeFormat: true
-                });
-                return true;
-            } catch (error) {
-                return false;
-            }
+    try {
+      cronstrue.toString(normalized, {
+        throwExceptionOnParseError: true,
+        verbose: true,
+        use24HourTimeFormat: true
+      });
+      return true;
+    } catch (error) {
+      return false;
+    }
   }
-  const cronInput = document.getElementById("cron");
-  const saveButton = document.getElementById("saveButton");
-  cronInput.addEventListener('input', function() {
-  const cronValue = cronInput.value;
-                if (isValidCronExpression(cronValue)) {
-                    cronInput.setAttribute('label', cronstrue.toString(cronValue, { verbose: true, use24HourTimeFormat: true }));
-                    cronInput.classList.remove('invalid');
-                    saveButton.disabled = false;
-                } else {
-                    cronInput.setAttribute('label', 'Cron expression is invalid');
-                    cronInput.classList.add('invalid');
-                    saveButton.disabled = true;
-                }
+
+  const cronInput = document.getElementById('cron');
+  const saveButton = document.getElementById('saveButton');
+  const hint = document.getElementById('scheduleHint');
+  const modeGroup = document.getElementById('scheduleMode');
+  const builder = document.getElementById('scheduleBuilder');
+  const frequency = document.getElementById('scheduleFrequency');
+  const everyInput = document.getElementById('everyMinutes');
+  const minuteInput = document.getElementById('atMinute');
+  const timeInput = document.getElementById('atTime');
+  const weekdayInput = document.getElementById('weekday');
+  const monthdayInput = document.getElementById('monthday');
+  const monthInput = document.getElementById('month');
+  const rows = {
+    every: document.getElementById('scheduleEveryRow'),
+    minute: document.getElementById('scheduleMinuteRow'),
+    time: document.getElementById('scheduleTimeRow'),
+    weekday: document.getElementById('scheduleWeekdayRow'),
+    monthday: document.getElementById('scheduleMonthdayRow'),
+    month: document.getElementById('scheduleMonthRow')
+  };
+
+  const WEEKDAYS = { 0: 'Sunday', 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday' };
+  const MONTHS = { 1: 'January', 2: 'February', 3: 'March', 4: 'April', 5: 'May', 6: 'June', 7: 'July', 8: 'August', 9: 'September', 10: 'October', 11: 'November', 12: 'December' };
+
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, Number(value) || min));
+  const pad = value => String(value).padStart(2, '0');
+  const setTime = (hour, minute) => {
+    timeInput.value = `${pad(clamp(hour, 0, 23))}:${pad(clamp(minute, 0, 59))}`;
+  };
+  const selectedDays = () => [].concat(weekdayInput.value || [])
+    .filter(day => day !== '' && day !== null)
+    .map(Number)
+    .filter(day => day >= 0 && day <= 6)
+    .sort((a, b) => a - b);
+  const joinNatural = items => {
+    if (items.length <= 1) return items.join('');
+    return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+  };
+
+  function showRows() {
+    const kind = frequency.value;
+    rows.every.style.display = kind === 'minutes' ? '' : 'none';
+    rows.minute.style.display = kind === 'hourly' ? '' : 'none';
+    rows.time.style.display = kind === 'minutes' || kind === 'hourly' ? 'none' : '';
+    rows.weekday.style.display = kind === 'weekly' ? '' : 'none';
+    rows.monthday.style.display = ['monthly', 'yearly'].includes(kind) ? '' : 'none';
+    rows.month.style.display = kind === 'yearly' ? '' : 'none';
+  }
+
+  // Keep what is displayed equal to what is used: typing 1000000 into a stepper
+  // should snap back to the allowed range instead of silently being ignored.
+  function normaliseNumbers() {
+    everyInput.value = String(clamp(everyInput.value, 1, 59));
+    minuteInput.value = String(clamp(minuteInput.value, 0, 59));
+    monthdayInput.value = String(clamp(monthdayInput.value, 1, 31));
+  }
+
+  function buildCron() {
+    const kind = frequency.value;
+    if (kind === 'minutes') return `*/${clamp(everyInput.value, 1, 59)} * * * *`;
+    if (kind === 'hourly') return `${clamp(minuteInput.value, 0, 59)} * * * *`;
+
+    const [hour, minute] = (timeInput.value || '09:00').split(':');
+    const at = `${clamp(minute, 0, 59)} ${clamp(hour, 0, 23)}`;
+
+    if (kind === 'daily') return `${at} * * *`;
+    if (kind === 'weekly') return `${at} * * ${selectedDays().join(',') || '*'}`;
+    if (kind === 'monthly') return `${at} ${clamp(monthdayInput.value, 1, 31)} * *`;
+    return `${at} ${clamp(monthdayInput.value, 1, 31)} ${clamp(monthInput.value, 1, 12)} *`;
+  }
+
+  // Plain wording for the builder: cronstrue's phrasing ("every 5 minutes, every
+  // hour, every day") repeats what the fields above already say.
+  function describeBuilder() {
+    const kind = frequency.value;
+    if (kind === 'minutes') return `Runs every ${clamp(everyInput.value, 1, 59)} minutes`;
+
+    if (kind === 'hourly') {
+      const minute = clamp(minuteInput.value, 0, 59);
+      return minute === 0 ? 'Runs every hour, on the hour' : `Runs every hour at :${pad(minute)}`;
+    }
+
+    const [hour, minute] = (timeInput.value || '09:00').split(':');
+    const at = `${pad(clamp(hour, 0, 23))}:${pad(clamp(minute, 0, 59))}`;
+
+    if (kind === 'daily') return `Runs every day at ${at}`;
+    if (kind === 'weekly') {
+      const days = selectedDays().map(day => WEEKDAYS[day]);
+      return days.length ? `Runs every ${joinNatural(days)} at ${at}` : '';
+    }
+    if (kind === 'monthly') return `Runs on day ${clamp(monthdayInput.value, 1, 31)} of every month at ${at}`;
+    return `Runs on ${clamp(monthdayInput.value, 1, 31)} ${MONTHS[clamp(monthInput.value, 1, 12)]} every year at ${at}`;
+  }
+
+  // Patterns the builder can represent, so an existing task reopens in the same
+  // shape it was saved in instead of dropping into the raw expression.
+  const shapes = [
+    { re: /^\*\/(\d{1,2}) \* \* \* \*$/, apply: m => { frequency.value = 'minutes'; everyInput.value = m[1]; } },
+    { re: /^(\d{1,2}) \* \* \* \*$/, apply: m => { frequency.value = 'hourly'; minuteInput.value = m[1]; } },
+    { re: /^(\d{1,2}) (\d{1,2}) \* \* \*$/, apply: m => { frequency.value = 'daily'; setTime(m[2], m[1]); } },
+    { re: /^(\d{1,2}) (\d{1,2}) \* \* ([\d,]+)$/, apply: m => { frequency.value = 'weekly'; setTime(m[2], m[1]); weekdayInput.value = m[3].split(','); } },
+    { re: /^(\d{1,2}) (\d{1,2}) (\d{1,2}) \* \*$/, apply: m => { frequency.value = 'monthly'; setTime(m[2], m[1]); monthdayInput.value = m[3]; } },
+    { re: /^(\d{1,2}) (\d{1,2}) (\d{1,2}) (\d{1,2}) \*$/, apply: m => { frequency.value = 'yearly'; setTime(m[2], m[1]); monthdayInput.value = m[3]; monthInput.value = m[4]; } }
+  ];
+
+  function hydrate(expression) {
+    for (const shape of shapes) {
+      const match = expression.trim().match(shape.re);
+      if (match) {
+        shape.apply(match);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function describe(expression) {
+    const valid = isValidCronExpression(expression);
+    const builderMode = modeGroup.value !== 'cron';
+    // A weekly schedule with no day picked has no meaningful expression.
+    const missingDays = builderMode && frequency.value === 'weekly' && selectedDays().length === 0;
+    const invalid = valid === false || missingDays;
+
+    cronInput.classList.toggle('invalid', invalid);
+    hint.classList.toggle('is-invalid', invalid);
+
+    if (missingDays) {
+      hint.textContent = 'Pick at least one day for a weekly schedule.';
+    } else if (valid === false) {
+      hint.textContent = 'That is not a cron expression the scheduler accepts.';
+    } else if (valid === true) {
+      hint.textContent = builderMode
+        ? describeBuilder()
+        : `Runs ${cronstrue.toString(expression.trim(), { verbose: true, use24HourTimeFormat: true }).replace(/^At /, 'at ')}`;
+    } else {
+      hint.textContent = '';
+    }
+    saveButton.disabled = invalid;
+    return !invalid;
+  }
+
+  function syncFromBuilder() {
+    normaliseNumbers();
+    cronInput.value = buildCron();
+    describe(cronInput.value);
+  }
+
+  function applyMode() {
+    const simple = modeGroup.value !== 'cron';
+    builder.style.display = simple ? '' : 'none';
+    // In builder mode the expression is derived, so it stays out of the way; it
+    // is still the field that gets submitted.
+    cronInput.style.display = simple ? 'none' : '';
+    cronInput.toggleAttribute('readonly', simple);
+    if (simple) {
+      showRows();
+      syncFromBuilder();
+    } else {
+      describe(cronInput.value);
+    }
+  }
+
+  modeGroup.addEventListener('change', applyMode);
+  frequency.addEventListener('change', () => { showRows(); syncFromBuilder(); });
+  [everyInput, minuteInput, timeInput, weekdayInput, monthdayInput, monthInput].forEach(input => {
+    input.addEventListener('change', syncFromBuilder);
+    input.addEventListener('input', syncFromBuilder);
   });
+  cronInput.addEventListener('input', () => describe(cronInput.value));
+
+  // Block the save before htmx sends it, so an invalid expression never reaches
+  // the server; the server still re-validates.
+  document.getElementById('periodicTaskConfig').addEventListener('submit', function (event) {
+    if (!describe(cronInput.value)) {
+      event.preventDefault();
+      event.stopPropagation();
+      hint.scrollIntoView({ block: 'center' });
+    }
+  }, true);
+
+  function initialise() {
+    // wa-input exposes .value only after it has been upgraded; until then the
+    // server-rendered attribute is the only source.
+    const saved = (cronInput.value || cronInput.getAttribute('value') || '*/5 * * * *').trim();
+    if (!hydrate(saved)) {
+      modeGroup.value = 'cron';
+      cronInput.value = saved;
+    }
+    applyMode();
+  }
+
+  // The loader and cronstrue are async; wait for both (or ~3s) before wiring up
+  // so validation never sees a half-initialised page.
+  (function whenReady(tries) {
+    const ready = customElements.get('wa-input') && customElements.get('wa-number-input') && typeof cronstrue !== 'undefined';
+    if (ready || tries <= 0) {
+      initialise();
+      return;
+    }
+    setTimeout(() => whenReady(tries - 1), 50);
+  })(60);
 </script>
 
 <script type="module">

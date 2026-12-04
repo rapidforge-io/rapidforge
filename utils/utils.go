@@ -6,7 +6,6 @@ import (
 	"database/sql"
 	"embed"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"html/template"
 	"log"
@@ -19,7 +18,7 @@ import (
 	"time"
 
 	"github.com/adhocore/gronx"
-	"github.com/go-playground/validator"
+	"github.com/go-playground/validator/v10"
 )
 
 // Define a custom type for restricted strings
@@ -83,10 +82,15 @@ func PrintBanner(viewsFS embed.FS, data any) {
 
 func AlertBox(messageType AlertType, message string) string {
 	// wa-callout has no open/closable/duration, so notify.js removes anything
-	// marked data-autodismiss (see static/javascript/notify.js).
+	// marked data-autodismiss (see static/javascript/notify.js). Only successes
+	// dismiss themselves: an error that vanishes after two seconds gets missed.
+	dismiss := ""
+	if messageType == Success {
+		dismiss = ` data-autodismiss="2000"`
+	}
 	alertTemplate := `
 	    <div class="m-2">
-        <wa-callout variant={{.messageType}} data-autodismiss="2000">
+        <wa-callout variant={{.messageType}}` + dismiss + `>
         	{{.message}}
         </wa-callout>
 		</div>`
@@ -107,14 +111,6 @@ func AlertBox(messageType AlertType, message string) string {
 func IsCronValid(fl validator.FieldLevel) bool {
 	cron := fl.Field().String()
 	return gronx.New().IsValid(cron)
-}
-
-func ToastHeader(message string) (string, string) {
-	t := map[string]any{"toastEvent": map[string]string{"message": message}}
-
-	jsonMessage, _ := json.Marshal(t)
-
-	return "HX-Trigger", string(jsonMessage)
 }
 
 // defaultString returns the default string if the input is empty.

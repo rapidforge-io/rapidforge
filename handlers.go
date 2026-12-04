@@ -26,7 +26,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/gin-gonic/gin"
-	"github.com/go-playground/validator"
+	"github.com/go-playground/validator/v10"
 	"github.com/gorilla/websocket"
 	"github.com/rapidforge-io/rapidforge/config"
 	"github.com/rapidforge-io/rapidforge/kv"
@@ -1077,12 +1077,37 @@ func renameHandler(store *models.Store) gin.HandlerFunc {
 
 		if err != nil {
 			rflog.Error("failed to update name", err)
-			key, value := utils.ToastHeader(err.Error())
-			c.Header(key, value)
+
+			// The edit field is most likely rejected because the name/path is
+			// already taken; the raw driver error ("UNIQUE constraint failed:
+			// webhooks.path") means nothing to the person typing it.
+			if strings.Contains(err.Error(), "UNIQUE constraint failed") {
+				c.String(http.StatusBadRequest, utils.AlertBox(utils.Error, duplicateNameMessage(tableType)))
+				return
+			}
+
+			c.String(http.StatusInternalServerError, utils.AlertBox(utils.Error, "Could not save the new name, please try again."))
 			return
 		}
 		c.Header("Content-Type", "text/html")
 		c.String(200, htmlContent)
+	}
+}
+
+// duplicateNameMessage names the field the person actually typed, and where the
+// collision is: webhooks are unique by URL path across all blocks.
+func duplicateNameMessage(tableType string) string {
+	switch tableType {
+	case utils.WebhookEntity:
+		return "That webhook URL is already used by another webhook."
+	case utils.PageEntity:
+		return "That page URL is already used by another page."
+	case utils.BlockEntity:
+		return "A block with that name already exists."
+	case utils.PeriodicTaskEntity:
+		return "A periodic task with that name already exists."
+	default:
+		return "That name is already in use."
 	}
 }
 
@@ -1106,12 +1131,12 @@ func blocksListHandler(store *models.Store) gin.HandlerFunc {
 
 			tmpl := `<div class="is-flex is-align-items-center is-justify-content-center">
                     <wa-callout>
-					  <div >
-					  <wa-icon slot="icon" name="info-circle"></wa-icon>
+                      <wa-icon slot="icon" name="info-circle"></wa-icon>
+                      <div>
 					   {{.Message}}
-					  </div>
-                      <div class="is-flex is-justify-content-center">
- 			            <wa-button size="m" variant="brand" hx-post="/blocks/create">Create Block</wa-button>
+                      </div>
+                      <div class="is-flex is-justify-content-center" style="margin-top: 0.75rem;">
+	                    <wa-button size="m" variant="brand" hx-post="/blocks/create">Create Block</wa-button>
                       </div>
                     </wa-callout>
                     </div>`
@@ -1160,12 +1185,12 @@ func blocksSearchHandler(store *models.Store) gin.HandlerFunc {
 
 			tmpl := `<div class="is-flex is-align-items-center is-justify-content-center">
                     <wa-callout>
-					  <div >
-					  <wa-icon slot="icon" name="info-circle"></wa-icon>
+                      <wa-icon slot="icon" name="info-circle"></wa-icon>
+                      <div>
 					   {{.Message}}
-					  </div>
-                      <div class="is-flex is-justify-content-center">
- 			            <wa-button size="m" variant="brand" hx-post="/blocks/create">Create Block</wa-button>
+                      </div>
+                      <div class="is-flex is-justify-content-center" style="margin-top: 0.75rem;">
+	                    <wa-button size="m" variant="brand" hx-post="/blocks/create">Create Block</wa-button>
                       </div>
                     </wa-callout>
                     </div>`
@@ -1318,19 +1343,19 @@ func getBlockEntitiesHandler(store *models.Store) gin.HandlerFunc {
 			c.Header("Content-Type", "text/html")
 
 			helpText := map[string]string{
-				utils.WebhookEntity:      "Webhooks are used to trigger actions when a specific http request hits endpoint .",
-				utils.PageEntity:         "Pages are used generate user interface.",
+				utils.WebhookEntity:      "Webhooks are used to trigger actions when a specific HTTP request hits the endpoint.",
+				utils.PageEntity:         "Pages are used to generate a user interface.",
 				utils.PeriodicTaskEntity: "Periodic tasks are used to run a task at a specific interval.",
 				"all":                    "Create webhooks, pages, and periodic tasks to get started.",
 			}
 
 			tmpl := `<div class="is-flex is-align-items-center is-justify-content-center">
                     <wa-callout>
-                      <div >
                       <wa-icon slot="icon" name="info-circle"></wa-icon>
+                      <div>
 					   {{.Message}}
                       </div>
-                      <div class="is-flex is-justify-content-center">
+                      <div class="is-flex is-justify-content-center" style="margin-top: 0.75rem;">
 	                    <wa-button variant="brand" hx-post="/{{.Type}}/create" hx-vals='{"blockId": "{{.ID}}" }'> Create</wa-button>
                       </div>
                     </wa-callout>
@@ -1638,6 +1663,10 @@ func updatePeriodicTaskHandler(store *models.Store) gin.HandlerFunc {
 			var errs []string
 			if validationErrors, ok := err.(validator.ValidationErrors); ok {
 				for _, e := range validationErrors {
+					if e.Tag() == "cron" {
+						errs = append(errs, "The schedule is not a valid cron expression.")
+						continue
+					}
 					errs = append(errs, e.Field()+": "+e.ActualTag())
 				}
 				c.String(http.StatusBadRequest, utils.AlertBox(utils.Error, strings.Join(errs, ", ")))
