@@ -15,6 +15,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"os/exec"
@@ -37,8 +38,9 @@ import (
 	"github.com/rapidforge-io/rapidforge/utils"
 )
 
-// simple cache
-var cache = map[string]any{}
+// Computed once: it shells out, and a package-level map written per request was
+// a fatal concurrent-map-write waiting to happen.
+var showCurlGenerator = sync.OnceValue(func() bool { return utils.IsCommandAvailable("curl") })
 
 type manualWebhookRunRequest struct {
 	Payload      string `json:"payload"`
@@ -1025,7 +1027,6 @@ func pageHandler(store *models.Store, loginService *services.LoginService) gin.H
 
 		// If-None-Match may contain multiple values: "etag1", "etag2"
 		if inm := c.GetHeader("If-None-Match"); inm != "" {
-			fmt.Printf("etag=%s inm=%s", etag, inm)
 			for _, v := range strings.Split(inm, ",") {
 				if strings.TrimSpace(v) == etag {
 					c.Status(http.StatusNotModified)
@@ -1047,7 +1048,13 @@ func pageHandler(store *models.Store, loginService *services.LoginService) gin.H
 
 		c.Header("ETag", etag)
 		c.Header("Last-Modified", page.UpdatedAt.Format(http.TimeFormat))
-		c.Header("Cache-Control", "public, max-age=3600")
+		if page.Protected {
+			// Login-gated content must not be stored by a shared cache/CDN and
+			// handed to the next anonymous visitor.
+			c.Header("Cache-Control", "private, no-store")
+		} else {
+			c.Header("Cache-Control", "public, max-age=3600")
+		}
 		c.Data(http.StatusOK, "text/html; charset=utf-8", []byte(html))
 	}
 }
@@ -1699,10 +1706,6 @@ func getWebhookHandler(store *models.Store) gin.HandlerFunc {
 			return
 		}
 
-		if cache["showCurlGenerator"] == nil {
-			cache["showCurlGenerator"] = utils.IsCommandAvailable("curl")
-		}
-
 		variables := getAutoCompleteVars(webhookWithDetails, store)
 
 		editableComponentArgs := utils.ToMap(webhookWithDetails.Webhook)
@@ -1722,7 +1725,7 @@ func getWebhookHandler(store *models.Store) gin.HandlerFunc {
 			"fileContent":             utils.DefaultString(webhookWithDetails.File.Content, config.DefaultScript),
 			"editableComponentParams": editableComponentArgs,
 			"currentUser":             getCurrentUser(c),
-			"showCurlGenerator":       cache["showCurlGenerator"],
+			"showCurlGenerator":       showCurlGenerator(),
 			"authConfig":              authConfig,
 		})
 	}
@@ -1776,10 +1779,6 @@ func getPeriodicTaskHandler(store *models.Store) gin.HandlerFunc {
 			return
 		}
 
-		if cache["showCurlGenerator"] == nil {
-			cache["showCurlGenerator"] = utils.IsCommandAvailable("curl")
-		}
-
 		variables := getAutoCompleteVarsPeriodic(periodicTaskDetails, store)
 
 		editableComponentArgs := utils.ToMap(periodicTaskDetails.PeriodicTask)
@@ -1794,7 +1793,7 @@ func getPeriodicTaskHandler(store *models.Store) gin.HandlerFunc {
 			"fileContent":             utils.DefaultString(periodicTaskDetails.File.Content, "echo 'Hello World!'"),
 			"editableComponentParams": editableComponentArgs,
 			"currentUser":             getCurrentUser(c),
-			"showCurlGenerator":       cache["showCurlGenerator"],
+			"showCurlGenerator":       showCurlGenerator(),
 		})
 	}
 }

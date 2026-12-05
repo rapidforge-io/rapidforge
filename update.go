@@ -3,7 +3,10 @@ package main
 import (
 	"archive/tar"
 	"archive/zip"
+	"bufio"
 	"compress/gzip"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -17,6 +20,9 @@ import (
 	"syscall"
 	"time"
 )
+
+// Downloads must not hang the updater forever.
+var httpClient = &http.Client{Timeout: 2 * time.Minute}
 
 // updateSelf handles the self-update process
 func updateSelf(force bool) {
@@ -98,14 +104,20 @@ func updateSelf(force bool) {
 		os.Exit(1)
 	}
 
-	// 6. Extract the archive
+	// 6. Verify the archive against the release's checksums before touching disk
+	if err := verifyChecksum(archivePath, checksumsURL(releaseInfo)); err != nil {
+		fmt.Printf("Error: %v\n", err)
+		os.Exit(1)
+	}
+
+	// 7. Extract the archive
 	binaryPath, err := extractArchive(archivePath, tmpDir)
 	if err != nil {
 		fmt.Printf("Error: Failed to extract archive: %v\n", err)
 		os.Exit(1)
 	}
 
-	// 7. Check if RapidForge is running
+	// 8. Check if RapidForge is running
 	pidFile := "/tmp/rapidforge.pid"
 	isRunning := false
 	if _, err := os.Stat(pidFile); err == nil {
@@ -124,7 +136,7 @@ func updateSelf(force bool) {
 		}
 	}
 
-	// 8. Backup current binary
+	// 9. Backup current binary
 	backupDir := filepath.Join(filepath.Dir(execPath), fmt.Sprintf("backup_%s", time.Now().Format("20060102_150405")))
 	err = os.MkdirAll(backupDir, 0755)
 	if err != nil {
@@ -152,7 +164,7 @@ func updateSelf(force bool) {
 		}
 	}
 
-	// 9. Replace the binary
+	// 10. Replace the binary
 	fmt.Println("Installing new binary...")
 
 	err = copyFile(binaryPath, execPath)
@@ -185,7 +197,7 @@ type ReleaseInfo struct {
 
 func getLatestReleaseInfo() (ReleaseInfo, error) {
 	var info ReleaseInfo
-	resp, err := http.Get("https://api.github.com/repos/rapidforge-io/release/releases/latest")
+	resp, err := httpClient.Get("https://api.github.com/repos/rapidforge-io/release/releases/latest")
 	if err != nil {
 		return info, err
 	}
@@ -206,7 +218,7 @@ func detectPlatform() string {
 }
 
 func downloadFile(url, destDir string) (string, error) {
-	resp, err := http.Get(url)
+	resp, err := httpClient.Get(url)
 	if err != nil {
 		return "", err
 	}
@@ -246,8 +258,10 @@ func extractZip(zipPath, destDir string) (string, error) {
 	defer reader.Close()
 
 	for _, file := range reader.File {
-		path := filepath.Join(destDir, file.Name)
-
+		path, err := safeJoin(destDir, file.Name)
+		if err != nil {
+			return "", err
+		}
 		if file.FileInfo().IsDir() {
 			os.MkdirAll(path, file.Mode())
 			continue
@@ -385,7 +399,10 @@ func extractTarGz(tarPath, destDir string) (string, error) {
 			return "", err
 		}
 
-		path := filepath.Join(destDir, header.Name)
+		path, err := safeJoin(destDir, header.Name)
+		if err != nil {
+			return "", err
+		}
 
 		switch header.Typeflag {
 		case tar.TypeDir:
@@ -424,6 +441,81 @@ func extractTarGz(tarPath, destDir string) (string, error) {
 	}
 
 	return binaryPath, nil
+}
+
+func safeJoin(destDir, name string) (string, error) {
+	path := filepath.Join(destDir, name)
+	if path != destDir && !strings.HasPrefix(path, filepath.Clean(destDir)+string(os.PathSeparator)) {
+		return "", fmt.Errorf("archive entry %q escapes the download directory", name)
+	}
+	return path, nil
+}
+
+// checksumsURL finds the checksum file GoReleaser publishes with the release.
+func checksumsURL(info ReleaseInfo) string {
+	for _, asset := range info.Assets {
+		if strings.Contains(strings.ToLower(asset.Name), "checksums") {
+			return asset.DownloadURL
+		}
+	}
+	return ""
+}
+
+// verifyChecksum rejects an archive that does not match the published SHA-256.
+//
+// shortcut: the checksums come from the same release over the same TLS channel,
+// so this catches corruption and a tampered download, not a compromised GitHub
+// release. Upgrade to a signed checksum file once releases are signed.
+func verifyChecksum(archivePath, checksumsURL string) error {
+	name := filepath.Base(archivePath)
+
+	if checksumsURL == "" {
+		return fmt.Errorf("no checksums file published for this release, refusing to install %s", name)
+	}
+
+	resp, err := httpClient.Get(checksumsURL)
+	if err != nil {
+		return fmt.Errorf("failed to fetch checksums: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("checksums download returned status %d", resp.StatusCode)
+	}
+
+	var want string
+	scanner := bufio.NewScanner(resp.Body)
+	for scanner.Scan() {
+		fields := strings.Fields(scanner.Text())
+		if len(fields) == 2 && strings.TrimPrefix(fields[1], "*") == name {
+			want = strings.ToLower(fields[0])
+			break
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return fmt.Errorf("failed to read checksums: %w", err)
+	}
+	if want == "" {
+		return fmt.Errorf("no checksum published for %s", name)
+	}
+
+	file, err := os.Open(archivePath)
+	if err != nil {
+		return fmt.Errorf("failed to open download: %w", err)
+	}
+	defer file.Close()
+
+	hash := sha256.New()
+	if _, err := io.Copy(hash, file); err != nil {
+		return fmt.Errorf("failed to hash download: %w", err)
+	}
+
+	if got := hex.EncodeToString(hash.Sum(nil)); got != want {
+		return fmt.Errorf("checksum mismatch for %s: got %s, expected %s", name, got, want)
+	}
+
+	fmt.Println("Checksum verified")
+	return nil
 }
 
 func copyFile(src, dst string) error {

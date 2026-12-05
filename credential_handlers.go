@@ -319,8 +319,13 @@ func feedbackHandler() gin.HandlerFunc {
 		webhookURL := os.Getenv("RF_FEEDBACK_WEBHOOK_URL")
 		if webhookURL != "" {
 			resp, err := http.Post(webhookURL, "application/json", bytes.NewBuffer(messageBytes))
-			if err != nil || resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusNoContent {
-				rflog.Error("Error sending POST request", "err", err, "status", resp.Status)
+			if err != nil {
+				rflog.Error("Error sending POST request", "err", err)
+			} else {
+				resp.Body.Close()
+				if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusNoContent {
+					rflog.Error("Error sending POST request", "status", resp.Status)
+				}
 			}
 		}
 
