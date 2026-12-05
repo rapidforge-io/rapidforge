@@ -122,13 +122,13 @@ func (mr *MRubyRunner) Cleanup() error {
 	return nil
 }
 
-func (mr *MRubyRunner) writeRuntimeFiles(script string, envVars map[string]string) (string, error) {
+func (mr *MRubyRunner) writeRuntimeFiles(script string, envVars map[string]string) (string, string, error) {
 	executablePath := envVars["RAPIDFORGE_BIN"]
 	if executablePath == "" {
 		var err error
 		executablePath, err = os.Executable()
 		if err != nil {
-			return "", fmt.Errorf("failed to locate rapidforge binary: %w", err)
+			return "", "", fmt.Errorf("failed to locate rapidforge binary: %w", err)
 		}
 	}
 
@@ -140,33 +140,57 @@ func (mr *MRubyRunner) writeRuntimeFiles(script string, envVars map[string]strin
 
 	contextJSON, err := json.Marshal(context)
 	if err != nil {
-		return "", fmt.Errorf("failed to encode runtime context: %w", err)
+		return "", "", fmt.Errorf("failed to encode runtime context: %w", err)
 	}
 
-	contextPath := filepath.Join(mr.tempDir, "context.json")
-	if err := os.WriteFile(contextPath, contextJSON, 0644); err != nil {
-		return "", fmt.Errorf("failed to write runtime context: %w", err)
+	// The runner instance is shared, so both files must be unique per run.
+	// context.json carries every credential, hence 0600 from CreateTemp.
+	contextFile, err := os.CreateTemp(mr.tempDir, "context-*.json")
+	if err != nil {
+		return "", "", fmt.Errorf("failed to create runtime context: %w", err)
+	}
+	if _, err := contextFile.Write(contextJSON); err != nil {
+		contextFile.Close()
+		os.Remove(contextFile.Name())
+		return "", "", fmt.Errorf("failed to write runtime context: %w", err)
+	}
+	if err := contextFile.Close(); err != nil {
+		os.Remove(contextFile.Name())
+		return "", "", fmt.Errorf("failed to close runtime context: %w", err)
 	}
 
-	scriptPath := filepath.Join(mr.tempDir, "script.rb")
-	if err := os.WriteFile(scriptPath, []byte(script), 0644); err != nil {
-		return "", fmt.Errorf("failed to write script file: %w", err)
+	scriptFile, err := os.CreateTemp(mr.tempDir, "script-*.rb")
+	if err != nil {
+		os.Remove(contextFile.Name())
+		return "", "", fmt.Errorf("failed to create script file: %w", err)
+	}
+	if _, err := scriptFile.WriteString(script); err != nil {
+		scriptFile.Close()
+		os.Remove(scriptFile.Name())
+		os.Remove(contextFile.Name())
+		return "", "", fmt.Errorf("failed to write script file: %w", err)
+	}
+	if err := scriptFile.Close(); err != nil {
+		os.Remove(scriptFile.Name())
+		os.Remove(contextFile.Name())
+		return "", "", fmt.Errorf("failed to close script file: %w", err)
 	}
 
-	return scriptPath, nil
+	return scriptFile.Name(), contextFile.Name(), nil
 }
 
 // Run executes an mRuby script and returns the result.
 func (mr *MRubyRunner) Run(script string, envVars map[string]string) (runner.ScriptResult, error) {
 	var result runner.ScriptResult
 
-	scriptPath, err := mr.writeRuntimeFiles(script, envVars)
+	scriptPath, contextPath, err := mr.writeRuntimeFiles(script, envVars)
 	if err != nil {
 		return result, err
 	}
+	defer os.Remove(scriptPath)
+	defer os.Remove(contextPath)
 
 	bootstrapPath := filepath.Join(mr.tempDir, "libs", "bootstrap.rb")
-	contextPath := filepath.Join(mr.tempDir, "context.json")
 
 	shellCmd := fmt.Sprintf(
 		"%s %s %s %s",

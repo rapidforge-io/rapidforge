@@ -7,7 +7,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 
 	"github.com/rapidforge-io/rapidforge/runner"
 )
@@ -17,6 +16,11 @@ type LuaRunner struct {
 	luaPath string
 	libPath string
 	tempDir string
+	// shellExec: the embedded lua is a shell/binary polyglot (APE), which the
+	// kernel refuses to exec directly in some environments ("exec format
+	// error"); handing the path to sh as an argument runs it as a script. Set
+	// only for the embedded binary — a real ELF is exec'd directly.
+	shellExec bool
 }
 
 //go:embed lua
@@ -87,6 +91,7 @@ func NewLuaRunner() (*LuaRunner, error) {
 
 	// Try to find system Lua first
 	luaPath, err := findSystemLua()
+	shellExec := false
 	if err != nil {
 		// Fall back to embedded binary
 		luaPath = filepath.Join(tmpDir, "lua")
@@ -100,12 +105,14 @@ func NewLuaRunner() (*LuaRunner, error) {
 			os.RemoveAll(tmpDir)
 			return nil, fmt.Errorf("failed to write lua binary: %w", err)
 		}
+		shellExec = true
 	}
 
 	return &LuaRunner{
-		luaPath: luaPath,
-		libPath: libsDir,
-		tempDir: tmpDir,
+		luaPath:   luaPath,
+		libPath:   libsDir,
+		tempDir:   tmpDir,
+		shellExec: shellExec,
 	}, nil
 }
 
@@ -130,23 +137,40 @@ func (lr *LuaRunner) Run(script string, envVars map[string]string) (runner.Scrip
 		}
 	}
 
-	// Write the script to a temporary file
-	scriptFile := filepath.Join(lr.tempDir, "script.lua")
-	if err := os.WriteFile(scriptFile, []byte(script), 0644); err != nil {
+	// The runner instance is shared, so the script file must be unique per run.
+	tmp, err := os.CreateTemp(lr.tempDir, "script-*.lua")
+	if err != nil {
+		return result, fmt.Errorf("failed to create script file: %w", err)
+	}
+	scriptFile := tmp.Name()
+	defer os.Remove(scriptFile)
+
+	if _, err := tmp.WriteString(script); err != nil {
+		tmp.Close()
 		return result, fmt.Errorf("failed to write script file: %w", err)
 	}
-
-	// Build the environment variables string
-	envString := fmt.Sprintf("LUA_PATH='%s/?.lua;' RAPIDFORGE_BIN='%s'", lr.libPath, strings.ReplaceAll(executablePath, "'", "'\"'\"'"))
-	for key, value := range envVars {
-		envString += fmt.Sprintf(" %s='%s'", key, strings.ReplaceAll(value, "'", "'\"'\"'"))
+	if err := tmp.Close(); err != nil {
+		return result, fmt.Errorf("failed to close script file: %w", err)
 	}
 
-	// Create the shell command to run Lua with the provided script
-	shellCmd := fmt.Sprintf("%s %s '%s'", envString, lr.luaPath, scriptFile)
-
-	// Create command
-	cmd := exec.Command("sh", "-c", shellCmd)
+	// Env vars go into the process environment, never onto a shell command line:
+	// request data becomes env var *names* (FORM_*, URL_PARAM_*, HEADER_*), and a
+	// shell would execute whatever a name contains.
+	var cmd *exec.Cmd
+	if lr.shellExec {
+		// sh gets the interpreter and script as argv, so it parses nothing but
+		// the polyglot prologue in the interpreter itself.
+		cmd = exec.Command("sh", lr.luaPath, scriptFile)
+	} else {
+		cmd = exec.Command(lr.luaPath, scriptFile)
+	}
+	cmd.Env = append(os.Environ(),
+		"LUA_PATH="+lr.libPath+"/?.lua;",
+		"RAPIDFORGE_BIN="+executablePath,
+	)
+	for key, value := range envVars {
+		cmd.Env = append(cmd.Env, key+"="+value)
+	}
 
 	// Capture output and errors
 	var outBuf, errBuf bytes.Buffer
@@ -154,7 +178,7 @@ func (lr *LuaRunner) Run(script string, envVars map[string]string) (runner.Scrip
 	cmd.Stderr = &errBuf
 
 	// Run the command
-	err := cmd.Run()
+	err = cmd.Run()
 
 	// Capture the output and error messages
 	result.Output = outBuf.String()

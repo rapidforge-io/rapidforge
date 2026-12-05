@@ -3,7 +3,6 @@ package main
 import (
 	"embed"
 	"encoding/json"
-	"fmt"
 	"html/template"
 	"net/http"
 	"path/filepath"
@@ -178,8 +177,13 @@ func setupRoutes(r *gin.Engine, store *models.Store, staticFS embed.FS) {
 	var corsConfig cors.Config
 
 	if gin.Mode() == gin.ReleaseMode {
+		// The app's own origin plus any subdomain of it. gin-contrib/cors treats
+		// "*" here as a glob, so the bare origin needs its own entry, and the
+		// port has to be present only when the app is actually served on one.
+		base := config.BaseUrl()
 		corsConfig = cors.Config{
-			AllowOrigins:     []string{fmt.Sprintf("^https://*.%s:%s$", config.Get().Domain, config.Get().Port)},
+			AllowOrigins:     []string{base, strings.Replace(base, "://", "://*.", 1)},
+			AllowWildcard:    true, // without this the *. entry is matched literally
 			AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
 			AllowHeaders:     []string{"Origin", "Content-Type", "Authorization"},
 			ExposeHeaders:    []string{"Content-Length"},
