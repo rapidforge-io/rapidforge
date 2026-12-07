@@ -35,11 +35,9 @@ func (s *Service) RunPeriodicPrograms() {
 		go func(task models.DueTasksTaskDetail) {
 			defer func() { <-periodicTaskPool }() // release slot
 
-			// Panic recovery
 			defer func() {
 				if r := recover(); r != nil {
 					rflog.Error("Panic in periodic task execution", "task_id=", task.PeriodicTask.ID, "panic=", r)
-					// Optionally, mark as failure
 					s.store.UnlockPeriodicTask(task.PeriodicTask.ID)
 					s.store.RecordTaskFailure(task.PeriodicTask.ID)
 				}
@@ -90,7 +88,6 @@ func (s *Service) RunPeriodicPrograms() {
 					if task.PeriodicTask.OnFailScriptType.Valid && task.PeriodicTask.OnFailScriptType.String != "" {
 						failScriptType = task.PeriodicTask.OnFailScriptType.String
 					}
-					// Add failure context to environment
 					env["FAILURE_EXIT_CODE"] = fmt.Sprintf("%d", res.ExitCode)
 					env["FAILURE_OUTPUT"] = res.Output
 					env["FAILURE_ERROR"] = res.Error

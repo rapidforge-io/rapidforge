@@ -168,7 +168,6 @@ func (s *Store) CreateAdminUserIfNoUserExists() (*User, error) {
 			Role:         AdminRole,
 		}
 
-		// Check if demo user already exists
 		existingUser, _ := s.GetUserByUsername("test")
 		if existingUser == nil {
 			if err := s.InsertUser(demoUser); err != nil {

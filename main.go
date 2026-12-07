@@ -1,4 +1,3 @@
-// main.go
 package main
 
 import (
@@ -103,7 +102,6 @@ func handleCLI() {
         `)
 	}
 
-	// Add usage info for update command
 	updateCmd.Usage = func() {
 		fmt.Println(`
         Usage:
@@ -192,7 +190,6 @@ func handleCLI() {
 		displayHelp()
 	default:
 		displayHelp()
-		// fmt.Println("Expected 'set', 'get', 'del', 'list', or 'sql' subcommands")
 		os.Exit(1)
 	}
 }

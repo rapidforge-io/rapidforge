@@ -68,13 +68,12 @@ kv_list() {
 `
 
 func (br *BashRunner) Run(script string, envVars map[string]string) (runner.ScriptResult, error) {
-	// Create temporary script file
 	fileName := fmt.Sprintf("script-%d.sh", time.Now().Unix())
 	tmpFile, err := os.CreateTemp(br.tempDir, fileName)
 	if err != nil {
 		return runner.ScriptResult{}, fmt.Errorf("failed to create temp file: %w", err)
 	}
-	defer os.Remove(tmpFile.Name()) // Clean up the file afterwards
+	defer os.Remove(tmpFile.Name())
 
 	executablePath := envVars["RAPIDFORGE_BIN"]
 	if executablePath == "" {
@@ -86,7 +85,6 @@ func (br *BashRunner) Run(script string, envVars map[string]string) (runner.Scri
 
 	fullScript := kvPrelude + "\n" + script
 
-	// Write the script to the temporary file
 	if _, err := tmpFile.Write([]byte(fullScript)); err != nil {
 		return runner.ScriptResult{}, fmt.Errorf("failed to write script to temp file: %w", err)
 	}
@@ -94,28 +92,22 @@ func (br *BashRunner) Run(script string, envVars map[string]string) (runner.Scri
 		return runner.ScriptResult{}, fmt.Errorf("failed to close temp file: %w", err)
 	}
 
-	// Make the temporary file executable
 	if err := os.Chmod(tmpFile.Name(), 0755); err != nil {
 		return runner.ScriptResult{}, fmt.Errorf("failed to make script executable: %w", err)
 	}
 
 	var cmd *exec.Cmd
-	// Check if the script starts with a shebang line
 	scriptTrimmed := strings.TrimLeft(script, " \t\r\n")
 	if strings.HasPrefix(scriptTrimmed, "#!") {
-		// Execute the script directly
 		cmd = exec.Command(tmpFile.Name())
 	} else {
-		// No shebang, assume bash script
 		cmd = exec.Command("bash", tmpFile.Name())
 	}
 
-	// Create buffers to capture the standard output and error
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
 
-	// Set environment variables
 	env := os.Environ()
 	for key, value := range envVars {
 		env = append(env, fmt.Sprintf("%s=%s", key, value))
@@ -123,18 +115,15 @@ func (br *BashRunner) Run(script string, envVars map[string]string) (runner.Scri
 	env = append(env, fmt.Sprintf("RAPIDFORGE_BIN=%s", executablePath))
 	cmd.Env = env
 
-	// Run the command
 	err = cmd.Run()
 
 	fmt.Println(stderr.String())
 
-	// Process the result
 	result := runner.ScriptResult{
 		Output: stdout.String(),
 		Error:  stderr.String(),
 	}
 
-	// Get the exit code
 	if exitErr, ok := err.(*exec.ExitError); ok {
 		result.ExitCode = exitErr.ExitCode()
 	} else if err != nil {

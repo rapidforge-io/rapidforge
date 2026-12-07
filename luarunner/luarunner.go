@@ -70,30 +70,25 @@ func extractLibraries(destDir string) error {
 // NewLuaRunner initializes LuaRunner by first checking for system Lua,
 // falling back to embedded binary if necessary
 func NewLuaRunner() (*LuaRunner, error) {
-	// Create a temporary directory for libraries
 	tmpDir, err := os.MkdirTemp("", "golua")
 	if err != nil {
 		return nil, fmt.Errorf("failed to create temp dir: %w", err)
 	}
 
-	// Create libs subdirectory
 	libsDir := filepath.Join(tmpDir, "libs")
 	if err := os.MkdirAll(libsDir, 0755); err != nil {
 		os.RemoveAll(tmpDir)
 		return nil, fmt.Errorf("failed to create libs directory: %w", err)
 	}
 
-	// Extract libraries
 	if err := extractLibraries(libsDir); err != nil {
 		os.RemoveAll(tmpDir)
 		return nil, err
 	}
 
-	// Try to find system Lua first
 	luaPath, err := findSystemLua()
 	shellExec := false
 	if err != nil {
-		// Fall back to embedded binary
 		luaPath = filepath.Join(tmpDir, "lua")
 		luaData, err := embedFS.ReadFile("lua")
 		if err != nil {
@@ -172,19 +167,15 @@ func (lr *LuaRunner) Run(script string, envVars map[string]string) (runner.Scrip
 		cmd.Env = append(cmd.Env, key+"="+value)
 	}
 
-	// Capture output and errors
 	var outBuf, errBuf bytes.Buffer
 	cmd.Stdout = &outBuf
 	cmd.Stderr = &errBuf
 
-	// Run the command
 	err = cmd.Run()
 
-	// Capture the output and error messages
 	result.Output = outBuf.String()
 	result.Error = errBuf.String()
 
-	// Get the exit code
 	if exitErr, ok := err.(*exec.ExitError); ok {
 		result.ExitCode = exitErr.ExitCode()
 	} else if err != nil {

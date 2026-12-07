@@ -87,7 +87,6 @@ func (c Config) TLSCert() *tls.Certificate {
 		return nil
 	}
 
-	// Parse the PEM data
 	certBlock, rest := pem.Decode([]byte(c.PemData))
 	if certBlock == nil || certBlock.Type != "CERTIFICATE" {
 		log.Fatalf("Failed to decode PEM block containing the certificate")

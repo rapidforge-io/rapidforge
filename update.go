@@ -64,13 +64,11 @@ func updateSelf(force bool) {
 	// 5. Download the release
 	downloadURL := ""
 
-	// Debug: Print all available assets
 	fmt.Println("Available release assets:")
 	for _, asset := range releaseInfo.Assets {
 		fmt.Printf("- %s\n", asset.Name)
 	}
 
-	// Update the asset matching to be case-insensitive
 	for _, asset := range releaseInfo.Assets {
 		assetNameLower := strings.ToLower(asset.Name)
 		platformLower := strings.ToLower(platform)
@@ -186,7 +184,6 @@ func updateSelf(force bool) {
 	fmt.Printf("\nBackup location: %s\n", backupDir)
 }
 
-// Helper functions
 type ReleaseInfo struct {
 	TagName string `json:"tag_name"`
 	Assets  []struct {
@@ -288,7 +285,6 @@ func extractZip(zipPath, destDir string) (string, error) {
 		}
 	}
 
-	// If we get here, we didn't find the binary
 	return "", fmt.Errorf("binary not found in archive")
 }
 
@@ -544,7 +540,6 @@ func copyFile(src, dst string) error {
 	return os.Chmod(dst, srcInfo.Mode())
 }
 
-// Add this helper function to check if process is running
 func isProcessRunning(pid int) bool {
 	process, err := os.FindProcess(pid)
 	if err != nil {

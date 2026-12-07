@@ -298,11 +298,9 @@ func LoadConfigFromEnv(ctx context.Context, version string) (OTELConfig, error) 
 		cfg.parsedHeaders = parseHeaders(cfg.Headers)
 	}
 
-	// Clean up endpoint
 	cfg.Endpoint = strings.TrimPrefix(cfg.Endpoint, "https://")
 	cfg.Endpoint = strings.TrimPrefix(cfg.Endpoint, "http://")
 
-	// Auto-detect exporter type based on environment if not explicitly set
 	if os.Getenv("RF_OTEL_EXPORTER_TYPE") == "" && cfg.Environment == "development" {
 		cfg.ExporterType = "stdout"
 	}

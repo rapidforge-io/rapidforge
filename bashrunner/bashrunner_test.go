@@ -135,7 +135,6 @@ func TestBashRunner(t *testing.T) {
 }
 
 func TestMockRunner(t *testing.T) {
-	// Create a mock runner with predetermined results
 	mock := &MockRunner{
 		Result: runner.ScriptResult{
 			ExitCode: 0,
@@ -144,7 +143,6 @@ func TestMockRunner(t *testing.T) {
 		Error: nil,
 	}
 
-	// Use the mock runner
 	result, err := mock.Run("any script", nil)
 	if err != nil {
 		t.Errorf("MockRunner.Run() unexpected error: %v", err)

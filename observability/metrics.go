@@ -13,22 +13,18 @@ import (
 var (
 	meter = otel.Meter("rapidforge")
 
-	// HTTP metrics
 	httpRequestDuration metric.Float64Histogram
 	httpRequestCount    metric.Int64Counter
 
-	// Webhook metrics
 	webhookExecutionDuration metric.Float64Histogram
 	webhookExecutionCount    metric.Int64Counter
 	webhookErrorCount        metric.Int64Counter
 
-	// Periodic task metrics
 	periodicTaskDuration     metric.Float64Histogram
 	periodicTaskCount        metric.Int64Counter
 	periodicTaskErrorCount   metric.Int64Counter
 	periodicTaskWorkerActive metric.Int64UpDownCounter
 
-	// Script execution metrics
 	scriptExecutionDuration metric.Float64Histogram
 	scriptExecutionCount    metric.Int64Counter
 	scriptExecutionErrors   metric.Int64Counter

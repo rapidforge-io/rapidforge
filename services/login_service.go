@@ -71,7 +71,6 @@ func (s *LoginService) Login(username, password string) (string, error) {
 		return "", ErrInvalidUsernameOrPassword
 	}
 
-	// reset the login attempts on successful login
 	delete(s.attempts, username)
 
 	token, err := generateJWT(user)

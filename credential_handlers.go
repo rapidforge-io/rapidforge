@@ -100,7 +100,6 @@ func credentialsCreateHandlerGenerated(store *models.Store) gin.HandlerFunc {
 			credential.OauthTokenUrl = sql.NullString{String: formData.TokenUrl, Valid: true}
 			credential.Scope = sql.NullString{String: formData.Scope, Valid: true}
 
-			// Generate state
 			state, err := generateState(credential.Name)
 			if err != nil {
 				c.String(http.StatusInternalServerError, utils.AlertBox(utils.Error, err.Error()))
@@ -113,7 +112,6 @@ func credentialsCreateHandlerGenerated(store *models.Store) gin.HandlerFunc {
 				return
 			}
 
-			// Generate the auth URL and redirect
 			oauthConfig := &oauth2.Config{
 				ClientID:     credential.ClientID.String,
 				ClientSecret: credential.ClientSecret.String,
@@ -124,13 +122,11 @@ func credentialsCreateHandlerGenerated(store *models.Store) gin.HandlerFunc {
 					TokenURL: credential.OauthTokenUrl.String,
 				},
 			}
-			// oauth2.AccessTypeOnline
 
 			authURL := oauthConfig.AuthCodeURL(state, oauth2.AccessTypeOffline)
 
 			c.Header("HX-Redirect", authURL)
 			c.Status(http.StatusFound)
-			//c.Redirect(http.StatusFound, authURL)
 		} else {
 			credential.Value = sql.NullString{String: formData.Value, Valid: true}
 			c.Header("Content-Type", "text/html")
@@ -281,7 +277,6 @@ func oAuth2CallbackHandler(store *models.Store) gin.HandlerFunc {
 			return
 		}
 
-		// Save the token and related information to the database
 		err = store.SaveToken(credential.ID, token)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save token"})
