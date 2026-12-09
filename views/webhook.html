@@ -208,7 +208,7 @@
             </p>
             <div id="tokensList" style="display: flex; flex-direction: column; gap: 0.5rem;">
               {{ range $index, $token := .authConfig.Tokens }}
-              <div class="token-row" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; background: var(--wa-color-neutral-95); border-radius: var(--wa-border-radius-m);" data-token="{{$token}}">
+              <div class="token-row" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; background: var(--wa-color-neutral-fill-quiet); border-radius: var(--wa-border-radius-m);" data-token="{{$token}}">
                 <wa-input value="{{ $token | maskToken }}" password readonly style="flex: 1;" size="s"></wa-input>
                 <wa-copy-button value="{{ $token }}"></wa-copy-button>
                 <wa-button class="copy-token-btn" id="copyTokenBtn-{{$index}}" size="s"><wa-icon name="copy-fill" label="Copy token"></wa-icon></wa-button>

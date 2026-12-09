@@ -578,7 +578,7 @@ func (s *Store) ListPeriodicTasksByBlockID(blockID int64) ([]PeriodicTask, error
 // ListPagesByBlockID retrieves pages associated with a given block ID.
 func (s *Store) ListPagesByBlockID(blockID int64) ([]Page, error) {
 	var pages []Page
-	query := `SELECT id, name, description, active, protected, block_id, canvas_state, html_output, created_at
+	query := `SELECT id, path, name, description, active, protected, block_id, canvas_state, html_output, created_at
 			  FROM pages
 			  WHERE block_id = ?`
 	err := s.db.Select(&pages, query, blockID)

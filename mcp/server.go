@@ -1,7 +1,9 @@
 package mcp
 
 import (
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"net/http"
@@ -295,33 +297,82 @@ func tools() []tool {
 			Name:        "rapidforge_create_endpoint",
 			Description: "Create a working RapidForge HTTP endpoint. Before writing any code, read the rapidforge://script-runtime-helpers resource — it documents the exact env var names for form fields (FORM_{NAME}), query params (URL_PARAM_{NAME}), headers (HEADER_{NAME}), credentials (CRED_{NAME}), and all per-runtime helper functions for bash, Lua, and mRuby. The script stdout becomes the HTTP response body.",
 			InputSchema: objectSchema(map[string]any{
-				"blockId":         intSchema("Parent RapidForge block ID."),
-				"name":            stringSchema("Endpoint name."),
-				"description":     stringSchema("Optional endpoint description."),
-				"path":            stringSchema("Endpoint path, without /webhook/."),
-				"method":          enumSchema("HTTP method.", []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}),
-				"programType":     enumSchema("Script runtime.", []string{"bash", "lua", "mruby"}),
-				"code":            stringSchema("Business logic script. Print to stdout to set the HTTP response body."),
-				"env":             stringMapSchema("Optional endpoint-specific environment variables."),
-				"responseHeaders": stringMapSchema("Optional response headers, e.g. Content-Type=application/json."),
-				"cors":            arrayStringSchema("Optional allowed CORS origins. Use * to allow all."),
-				"exitHttpPair":    objectNumberSchema("Optional exit-code to HTTP-status mapping, e.g. {\"0\": 200, \"1\": 500}."),
-				"active":          boolSchema("Whether the endpoint is active. Defaults to true."),
+				"blockId":          intSchema("Parent RapidForge block ID."),
+				"name":             stringSchema("Endpoint name."),
+				"description":      stringSchema("Optional endpoint description."),
+				"path":             stringSchema("Endpoint path, without /webhook/."),
+				"method":           enumSchema("HTTP method.", []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}),
+				"programType":      enumSchema("Script runtime.", []string{"bash", "lua", "mruby"}),
+				"code":             stringSchema("Business logic script. Print to stdout to set the HTTP response body."),
+				"env":              stringMapSchema("Optional endpoint-specific environment variables."),
+				"responseHeaders":  stringMapSchema("Optional response headers, e.g. Content-Type=application/json."),
+				"cors":             arrayStringSchema("Optional allowed CORS origins. Use * to allow all."),
+				"exitHttpPair":     objectNumberSchema("Optional exit-code to HTTP-status mapping, e.g. {\"0\": 200, \"1\": 500}."),
+				"authConfig":       authConfigSchema(),
+				"onFailScript":     stringSchema("Optional on-fail script, run when the endpoint exits non-zero."),
+				"onFailScriptType": enumSchema("Runtime for onFailScript.", []string{"bash", "lua", "mruby"}),
+				"onFailEnabled":    boolSchema("Whether the on-fail script runs. Defaults to false."),
+				"active":           boolSchema("Whether the endpoint is active. Defaults to true."),
 			}, "blockId", "path", "method", "programType", "code"),
 		},
 		{
 			Name:        "rapidforge_create_cronjob",
 			Description: "Create a working RapidForge scheduled task. The code field is the cronjob business logic in bash, lua, or mruby.",
 			InputSchema: objectSchema(map[string]any{
-				"blockId":     intSchema("Parent RapidForge block ID."),
-				"name":        stringSchema("Cronjob name."),
-				"description": stringSchema("Optional cronjob description."),
-				"cron":        stringSchema("Cron expression."),
-				"programType": enumSchema("Script runtime.", []string{"bash", "lua", "mruby"}),
-				"code":        stringSchema("Business logic script."),
-				"env":         stringMapSchema("Optional cronjob-specific environment variables."),
-				"active":      boolSchema("Whether the cronjob is active. Defaults to true."),
+				"blockId":          intSchema("Parent RapidForge block ID."),
+				"name":             stringSchema("Cronjob name."),
+				"description":      stringSchema("Optional cronjob description."),
+				"cron":             stringSchema("Cron expression."),
+				"programType":      enumSchema("Script runtime.", []string{"bash", "lua", "mruby"}),
+				"code":             stringSchema("Business logic script."),
+				"env":              stringMapSchema("Optional cronjob-specific environment variables."),
+				"onFailScript":     stringSchema("Optional on-fail script, run when the task exits non-zero."),
+				"onFailScriptType": enumSchema("Runtime for onFailScript.", []string{"bash", "lua", "mruby"}),
+				"onFailEnabled":    boolSchema("Whether the on-fail script runs. Defaults to false."),
+				"active":           boolSchema("Whether the cronjob is active. Defaults to true."),
 			}, "blockId", "cron", "programType", "code"),
+		},
+		{
+			Name:        "rapidforge_list_endpoints",
+			Description: "Read every endpoint in a block, including its script, settings, auth config, and on-fail script. Use rapidforge_list_blocks to find a blockId.",
+			InputSchema: objectSchema(map[string]any{
+				"blockId": intSchema("Parent RapidForge block ID."),
+			}, "blockId"),
+		},
+		{
+			Name:        "rapidforge_get_endpoint",
+			Description: "Read one endpoint by its public path, including its script, settings, auth config, and on-fail script.",
+			InputSchema: objectSchema(map[string]any{
+				"path": stringSchema("Endpoint path, with or without /webhook/."),
+			}, "path"),
+		},
+		{
+			Name:        "rapidforge_list_pages",
+			Description: "Read every page in a block, including its canvas state and HTML output. Use rapidforge_list_blocks to find a blockId.",
+			InputSchema: objectSchema(map[string]any{
+				"blockId": intSchema("Parent RapidForge block ID."),
+			}, "blockId"),
+		},
+		{
+			Name:        "rapidforge_get_page",
+			Description: "Read one page by its public path, including its canvas state and HTML output.",
+			InputSchema: objectSchema(map[string]any{
+				"path": stringSchema("Page path, with or without /page/."),
+			}, "path"),
+		},
+		{
+			Name:        "rapidforge_list_cronjobs",
+			Description: "Read every cronjob in a block, including its script, cron expression, settings, and on-fail script. Use rapidforge_list_blocks to find a blockId.",
+			InputSchema: objectSchema(map[string]any{
+				"blockId": intSchema("Parent RapidForge block ID."),
+			}, "blockId"),
+		},
+		{
+			Name:        "rapidforge_get_cronjob",
+			Description: "Read one cronjob by id, including its script, cron expression, settings, and on-fail script. Use rapidforge_list_cronjobs to find an id.",
+			InputSchema: objectSchema(map[string]any{
+				"cronjobId": intSchema("Cronjob ID."),
+			}, "cronjobId"),
 		},
 	}
 }
@@ -375,6 +426,19 @@ func objectNumberSchema(description string) map[string]any {
 	}
 }
 
+func authConfigSchema() map[string]any {
+	return map[string]any{
+		"type":        "object",
+		"description": "Optional request authentication. When enabled, callers must send Authorization: Bearer <token> matching one of tokens.",
+		"properties": map[string]any{
+			"enabled": boolSchema("Whether authentication is required."),
+			"tokens":  arrayStringSchema("Accepted bearer tokens."),
+		},
+		"required":             []string{"enabled", "tokens"},
+		"additionalProperties": false,
+	}
+}
+
 func (s *Server) callTool(c *gin.Context, rawParams json.RawMessage) (any, error) {
 	var params struct {
 		Name      string          `json:"name"`
@@ -395,6 +459,18 @@ func (s *Server) callTool(c *gin.Context, rawParams json.RawMessage) (any, error
 		return s.createEndpoint(c, params.Arguments)
 	case "rapidforge_create_cronjob":
 		return s.createCronjob(c, params.Arguments)
+	case "rapidforge_list_endpoints":
+		return s.listEndpoints(c, params.Arguments)
+	case "rapidforge_get_endpoint":
+		return s.getEndpoint(c, params.Arguments)
+	case "rapidforge_list_pages":
+		return s.listPages(c, params.Arguments)
+	case "rapidforge_get_page":
+		return s.getPage(c, params.Arguments)
+	case "rapidforge_list_cronjobs":
+		return s.listCronjobs(c, params.Arguments)
+	case "rapidforge_get_cronjob":
+		return s.getCronjob(c, params.Arguments)
 	default:
 		return nil, fmt.Errorf("unknown tool %q", params.Name)
 	}
@@ -413,6 +489,25 @@ func requireScope(c *gin.Context, scope string) error {
 		return fmt.Errorf("MCP token missing required scope %s", scope)
 	}
 	return nil
+}
+
+// requireAnyScope lets tokens created before the read scopes existed keep reading:
+// a write scope implies read on the same entity.
+func requireAnyScope(c *gin.Context, scopes ...string) error {
+	token, ok := c.Get("mcpToken")
+	if !ok {
+		return fmt.Errorf("missing MCP token context")
+	}
+	mcpToken, ok := token.(*models.MCPToken)
+	if !ok {
+		return fmt.Errorf("invalid MCP token context")
+	}
+	for _, scope := range scopes {
+		if mcpToken.HasScope(scope) {
+			return nil
+		}
+	}
+	return fmt.Errorf("MCP token missing required scope %s", strings.Join(scopes, " or "))
 }
 
 func (s *Server) listBlocks(c *gin.Context) (any, error) {
@@ -494,35 +589,47 @@ func (s *Server) createEndpoint(c *gin.Context, raw json.RawMessage) (any, error
 		return nil, err
 	}
 	var args struct {
-		BlockID         int64             `json:"blockId"`
-		Name            string            `json:"name"`
-		Description     string            `json:"description"`
-		Path            string            `json:"path"`
-		Method          string            `json:"method"`
-		ProgramType     string            `json:"programType"`
-		Code            string            `json:"code"`
-		Env             map[string]string `json:"env"`
-		ResponseHeaders map[string]string `json:"responseHeaders"`
-		Cors            []string          `json:"cors"`
-		ExitHTTPPair    map[string]int    `json:"exitHttpPair"`
-		Active          *bool             `json:"active"`
+		BlockID          int64                     `json:"blockId"`
+		Name             string                    `json:"name"`
+		Description      string                    `json:"description"`
+		Path             string                    `json:"path"`
+		Method           string                    `json:"method"`
+		ProgramType      string                    `json:"programType"`
+		Code             string                    `json:"code"`
+		Env              map[string]string         `json:"env"`
+		ResponseHeaders  map[string]string         `json:"responseHeaders"`
+		Cors             []string                  `json:"cors"`
+		ExitHTTPPair     map[string]int            `json:"exitHttpPair"`
+		AuthConfig       *models.WebhookAuthConfig `json:"authConfig"`
+		OnFailScript     string                    `json:"onFailScript"`
+		OnFailScriptType string                    `json:"onFailScriptType"`
+		OnFailEnabled    bool                      `json:"onFailEnabled"`
+		Active           *bool                     `json:"active"`
 	}
 	if err := json.Unmarshal(raw, &args); err != nil {
 		return nil, err
 	}
+	authConfig, err := webhookAuthConfig(args.AuthConfig)
+	if err != nil {
+		return nil, err
+	}
 	id, err := s.store.CreateEndpointFromSpec(models.EndpointSpec{
-		BlockID:         args.BlockID,
-		Name:            args.Name,
-		Description:     args.Description,
-		Path:            args.Path,
-		HTTPMethod:      args.Method,
-		ProgramType:     args.ProgramType,
-		Code:            args.Code,
-		EnvVariables:    keyValueLines(args.Env),
-		ResponseHeaders: keyValueLines(args.ResponseHeaders),
-		Cors:            strings.Join(args.Cors, "\n"),
-		ExitHTTPPair:    exitHTTPPair(args.ExitHTTPPair),
-		Active:          defaultTrue(args.Active),
+		BlockID:          args.BlockID,
+		Name:             args.Name,
+		Description:      args.Description,
+		Path:             args.Path,
+		HTTPMethod:       args.Method,
+		ProgramType:      args.ProgramType,
+		Code:             args.Code,
+		EnvVariables:     keyValueLines(args.Env),
+		ResponseHeaders:  keyValueLines(args.ResponseHeaders),
+		Cors:             strings.Join(args.Cors, "\n"),
+		ExitHTTPPair:     exitHTTPPair(args.ExitHTTPPair),
+		AuthConfig:       authConfig,
+		OnFailScript:     args.OnFailScript,
+		OnFailScriptType: args.OnFailScriptType,
+		OnFailEnabled:    args.OnFailEnabled,
+		Active:           defaultTrue(args.Active),
 	})
 	if err != nil {
 		return nil, err
@@ -540,32 +647,236 @@ func (s *Server) createCronjob(c *gin.Context, raw json.RawMessage) (any, error)
 		return nil, err
 	}
 	var args struct {
-		BlockID     int64             `json:"blockId"`
-		Name        string            `json:"name"`
-		Description string            `json:"description"`
-		Cron        string            `json:"cron"`
-		ProgramType string            `json:"programType"`
-		Code        string            `json:"code"`
-		Env         map[string]string `json:"env"`
-		Active      *bool             `json:"active"`
+		BlockID          int64             `json:"blockId"`
+		Name             string            `json:"name"`
+		Description      string            `json:"description"`
+		Cron             string            `json:"cron"`
+		ProgramType      string            `json:"programType"`
+		Code             string            `json:"code"`
+		Env              map[string]string `json:"env"`
+		OnFailScript     string            `json:"onFailScript"`
+		OnFailScriptType string            `json:"onFailScriptType"`
+		OnFailEnabled    bool              `json:"onFailEnabled"`
+		Active           *bool             `json:"active"`
 	}
 	if err := json.Unmarshal(raw, &args); err != nil {
 		return nil, err
 	}
 	id, err := s.store.CreateCronjobFromSpec(models.CronjobSpec{
-		BlockID:      args.BlockID,
-		Name:         args.Name,
-		Description:  args.Description,
-		Cron:         args.Cron,
-		ProgramType:  args.ProgramType,
-		Code:         args.Code,
-		EnvVariables: keyValueLines(args.Env),
-		Active:       defaultTrue(args.Active),
+		BlockID:          args.BlockID,
+		Name:             args.Name,
+		Description:      args.Description,
+		Cron:             args.Cron,
+		ProgramType:      args.ProgramType,
+		Code:             args.Code,
+		EnvVariables:     keyValueLines(args.Env),
+		OnFailScript:     args.OnFailScript,
+		OnFailScriptType: args.OnFailScriptType,
+		OnFailEnabled:    args.OnFailEnabled,
+		Active:           defaultTrue(args.Active),
 	})
 	if err != nil {
 		return nil, err
 	}
 	return gin.H{"cronjobId": id, "editUrl": fmt.Sprintf("/periodic_tasks/%d", id)}, nil
+}
+
+func (s *Server) listEndpoints(c *gin.Context, raw json.RawMessage) (any, error) {
+	if err := requireAnyScope(c, "webhooks:read", "webhooks:write"); err != nil {
+		return nil, err
+	}
+	var args struct {
+		BlockID int64 `json:"blockId"`
+	}
+	if err := json.Unmarshal(raw, &args); err != nil {
+		return nil, err
+	}
+	webhooks, err := s.store.ListWebhooksByBlockID(args.BlockID)
+	if err != nil {
+		return nil, err
+	}
+	endpoints := make([]gin.H, 0, len(webhooks))
+	for _, webhook := range webhooks {
+		detail, err := s.store.SelectWebhookDetailsById(webhook.ID)
+		if err != nil {
+			return nil, err
+		}
+		endpoints = append(endpoints, endpointView(detail))
+	}
+	return gin.H{"endpoints": endpoints}, nil
+}
+
+func (s *Server) getEndpoint(c *gin.Context, raw json.RawMessage) (any, error) {
+	if err := requireAnyScope(c, "webhooks:read", "webhooks:write"); err != nil {
+		return nil, err
+	}
+	var args struct {
+		Path string `json:"path"`
+	}
+	if err := json.Unmarshal(raw, &args); err != nil {
+		return nil, err
+	}
+	id, err := s.store.SelectWebhookIDByPath(args.Path)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, fmt.Errorf("endpoint %q not found", args.Path)
+	}
+	if err != nil {
+		return nil, err
+	}
+	detail, err := s.store.SelectWebhookDetailsById(id)
+	if err != nil {
+		return nil, err
+	}
+	return endpointView(detail), nil
+}
+
+func (s *Server) listPages(c *gin.Context, raw json.RawMessage) (any, error) {
+	if err := requireAnyScope(c, "pages:read", "pages:write"); err != nil {
+		return nil, err
+	}
+	var args struct {
+		BlockID int64 `json:"blockId"`
+	}
+	if err := json.Unmarshal(raw, &args); err != nil {
+		return nil, err
+	}
+	pages, err := s.store.ListPagesByBlockID(args.BlockID)
+	if err != nil {
+		return nil, err
+	}
+	views := make([]gin.H, 0, len(pages))
+	for i := range pages {
+		views = append(views, pageView(&pages[i]))
+	}
+	return gin.H{"pages": views}, nil
+}
+
+func (s *Server) getPage(c *gin.Context, raw json.RawMessage) (any, error) {
+	if err := requireAnyScope(c, "pages:read", "pages:write"); err != nil {
+		return nil, err
+	}
+	var args struct {
+		Path string `json:"path"`
+	}
+	if err := json.Unmarshal(raw, &args); err != nil {
+		return nil, err
+	}
+	id, err := s.store.SelectPageIDByPath(args.Path)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, fmt.Errorf("page %q not found", args.Path)
+	}
+	if err != nil {
+		return nil, err
+	}
+	page, err := s.store.SelectPageById(id)
+	if err != nil {
+		return nil, err
+	}
+	return pageView(&page.Page), nil
+}
+
+func (s *Server) listCronjobs(c *gin.Context, raw json.RawMessage) (any, error) {
+	if err := requireAnyScope(c, "cronjobs:read", "cronjobs:write"); err != nil {
+		return nil, err
+	}
+	var args struct {
+		BlockID int64 `json:"blockId"`
+	}
+	if err := json.Unmarshal(raw, &args); err != nil {
+		return nil, err
+	}
+	tasks, err := s.store.ListPeriodicTasksByBlockID(args.BlockID)
+	if err != nil {
+		return nil, err
+	}
+	cronjobs := make([]gin.H, 0, len(tasks))
+	for _, task := range tasks {
+		detail, err := s.store.SelectPeriodicTaskDetailsById(task.ID)
+		if err != nil {
+			return nil, err
+		}
+		cronjobs = append(cronjobs, cronjobView(detail))
+	}
+	return gin.H{"cronjobs": cronjobs}, nil
+}
+
+func (s *Server) getCronjob(c *gin.Context, raw json.RawMessage) (any, error) {
+	if err := requireAnyScope(c, "cronjobs:read", "cronjobs:write"); err != nil {
+		return nil, err
+	}
+	var args struct {
+		CronjobID int64 `json:"cronjobId"`
+	}
+	if err := json.Unmarshal(raw, &args); err != nil {
+		return nil, err
+	}
+	detail, err := s.store.SelectPeriodicTaskDetailsById(args.CronjobID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, fmt.Errorf("cronjob %d not found", args.CronjobID)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return cronjobView(detail), nil
+}
+
+func endpointView(detail *models.WebhookDetail) gin.H {
+	webhook := detail.Webhook
+	return gin.H{
+		"id":               webhook.ID,
+		"name":             webhook.Name.String,
+		"description":      webhook.Description.String,
+		"blockId":          webhook.BlockID,
+		"path":             webhook.Path,
+		"method":           webhook.HttpMethod,
+		"programType":      detail.Program.ProgramType,
+		"active":           webhook.Active,
+		"publicUrl":        models.PublicWebhookURL(webhook.Path),
+		"code":             detail.File.Content,
+		"env":              webhook.GetEnvVars(),
+		"responseHeaders":  webhook.GetResponseHeaders(),
+		"cors":             webhook.GetCors(),
+		"exitHttpPair":     webhook.GetExitHttpPair(),
+		"authConfig":       webhook.GetAuthConfig(),
+		"onFailEnabled":    webhook.OnFailEnabled,
+		"onFailScriptType": webhook.OnFailScriptType.String,
+		"onFailScript":     webhook.OnFailScript.String,
+	}
+}
+
+func pageView(page *models.Page) gin.H {
+	return gin.H{
+		"id":          page.ID,
+		"name":        page.Name.String,
+		"description": page.Description.String,
+		"blockId":     page.BlockID,
+		"path":        page.Path,
+		"active":      page.Active,
+		"protected":   page.Protected,
+		"publicUrl":   models.PublicPageURL(page.Path),
+		"canvasState": page.CanvasState,
+		"htmlOutput":  page.HTMLOutput.String,
+	}
+}
+
+func cronjobView(detail *models.PeriodicTaskDetail) gin.H {
+	task := detail.PeriodicTask
+	return gin.H{
+		"id":               task.ID,
+		"name":             task.Name.String,
+		"description":      task.Description.String,
+		"blockId":          task.BlockID,
+		"cron":             task.Cron,
+		"timezone":         task.Timezone,
+		"nextRunAt":        task.NextRunAt,
+		"active":           task.Active,
+		"programType":      detail.Program.ProgramType,
+		"code":             detail.File.Content,
+		"env":              task.GetEnvVars(),
+		"onFailEnabled":    task.OnFailEnabled,
+		"onFailScriptType": task.OnFailScriptType.String,
+		"onFailScript":     task.OnFailScript.String,
+	}
 }
 
 func defaultTrue(value *bool) bool {
@@ -584,6 +895,30 @@ func keyValueLines(values map[string]string) string {
 		lines = append(lines, key+"="+values[key])
 	}
 	return strings.Join(lines, "\n")
+}
+
+func webhookAuthConfig(config *models.WebhookAuthConfig) (string, error) {
+	if config == nil {
+		return "", nil
+	}
+
+	tokens := make([]string, 0, len(config.Tokens))
+	for _, token := range config.Tokens {
+		if token = strings.TrimSpace(token); token != "" {
+			tokens = append(tokens, token)
+		}
+	}
+	// handlers.go only enforces auth when enabled and at least one token is set,
+	// so refuse a config that would silently leave the endpoint public.
+	if config.Enabled && len(tokens) == 0 {
+		return "", errors.New("authConfig.enabled requires at least one non-empty token")
+	}
+
+	encoded, err := json.Marshal(models.WebhookAuthConfig{Enabled: config.Enabled, Tokens: tokens})
+	if err != nil {
+		return "", err
+	}
+	return string(encoded), nil
 }
 
 func exitHTTPPair(values map[string]int) string {

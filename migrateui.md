@@ -875,3 +875,30 @@ Verified on the shipped binary: builder → cron → save → reload re-hydrates
 same schedule; invalid expression disables Save and blocks the submit; the server
 rejects invalid cron with the friendly message while a valid one updates; the
 periodic settings Save returns "Periodic task updated"; all pages still 200.
+
+## 25. "Active Tokens" rows were white in dark mode
+
+The auth-token row carried `background: var(--wa-color-neutral-95)` inline
+(server-rendered rows in `views/webhook.html`, JS-created rows in
+`static/javascript/authmanager.js`). In Web Awesome's palette `-95` is the
+*lightest* step and does not follow the scheme, so in dark mode the row stayed
+`#f2f2f3` while the masked token inside it was `#f2f2f3` too — **1:1 contrast**.
+
+Both now use `--wa-color-neutral-fill-quiet`, which is the same near-white in
+light (`#f2f2f3`) and `#1d1d20` in dark. Measured contrast: **15.03:1** in both
+themes.
+
+Found by sweeping for the same mistake (raw palette steps used as surfaces):
+`.rf-run-now-output-panel` was `neutral-95` with a `.wa-dark` override to
+`neutral-90` — also near-white — so the Run Now stdout/stderr panels were white
+boxes in dark mode. They now use `--wa-color-surface-lowered` +
+`--wa-color-surface-border` and the `.wa-dark` overrides are gone (`surface-*`
+already flips per scheme).
+
+Checked: no other element in the UI resolves to a near-white background while
+the dark theme is active, except one pre-existing item, reported not fixed —
+CodeMirror's gutter (`.cm-gutters` at `#f5f5f5`). `editorsetup.js` bakes the
+theme at creation (`dracula` when `localStorage.theme === 'dark'`), so switching
+the theme at runtime does not re-theme open editors; the gutter is correct after
+a reload. Fixing it means keeping a registry of editors (or a `Compartment`
+reconfigure) and calling it from `theme.js` — a separate change.

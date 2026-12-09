@@ -56,6 +56,15 @@ jsonpath "$.WEBHOOK_LEVEL" == "true"
 jsonpath "$.URL_PARAM_ECHO" == "true"
 jsonpath "$.OVERWRITE" == "true"
 
+GET https://main.rapidforge.io/webhook/mruby-env?echo=true
+HTTP 200
+[Asserts]
+jsonpath "$.BLOCK_LEVEL" == "true"
+jsonpath "$.PLAIN_CRED" == "true"
+jsonpath "$.WEBHOOK_LEVEL" == "true"
+jsonpath "$.URL_PARAM_ECHO" == "true"
+jsonpath "$.OVERWRITE" == "true"
+
 # Test periodic task lua
 GET https://main.rapidforge.io/webhook/event-count-lua
 HTTP 200
@@ -105,3 +114,27 @@ GET https://main.rapidforge.io/webhook/kv-get-set-lua
 HTTP 200
 [Asserts]
 jsonpath "$.result" == "my-value-lua"
+
+GET https://main.rapidforge.io/webhook/kv-get-set-mruby
+HTTP 200
+[Asserts]
+jsonpath "$.result" == "my-value-mruby"
+
+# Authenticated endpoint rejects missing and wrong tokens
+GET https://main.rapidforge.io/webhook/mruby-auth-ok
+HTTP 401
+[Asserts]
+jsonpath "$.error" == "Authorization required"
+
+GET https://main.rapidforge.io/webhook/mruby-auth-ok
+Authorization: Bearer wrong-token
+HTTP 401
+[Asserts]
+jsonpath "$.error" == "Invalid token"
+
+GET https://main.rapidforge.io/webhook/mruby-auth-ok
+Authorization: Bearer this-should-work
+HTTP 200
+[Asserts]
+header "X-Result" == "ok"
+body == "ok\n"

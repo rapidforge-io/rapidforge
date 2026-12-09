@@ -39,8 +39,11 @@ type CreateMCPTokenResult struct {
 var DefaultMCPScopes = []string{
 	"blocks:read",
 	"blocks:write",
+	"pages:read",
 	"pages:write",
+	"webhooks:read",
 	"webhooks:write",
+	"cronjobs:read",
 	"cronjobs:write",
 	"events:read",
 }
@@ -486,6 +489,18 @@ func (s *Store) CreateCronjobFromSpec(spec CronjobSpec) (int64, error) {
 		return -1, err
 	}
 	return result.LastInsertId()
+}
+
+func (s *Store) SelectWebhookIDByPath(path string) (int64, error) {
+	var id int64
+	err := s.db.Get(&id, `SELECT id FROM webhooks WHERE path = ?`, normalizeEntityPath(path))
+	return id, err
+}
+
+func (s *Store) SelectPageIDByPath(path string) (int64, error) {
+	var id int64
+	err := s.db.Get(&id, `SELECT id FROM pages WHERE path = ?`, normalizeEntityPath(path))
+	return id, err
 }
 
 func PublicPageURL(path string) string {

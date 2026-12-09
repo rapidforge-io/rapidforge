@@ -369,8 +369,8 @@
   min-height: 160px;
   max-height: 38vh;
   overflow: auto;
-  background: var(--wa-color-neutral-95);
-  border: 1px solid var(--wa-color-neutral-80);
+  background: var(--wa-color-surface-lowered);
+  border: 1px solid var(--wa-color-surface-border);
   border-radius: var(--wa-border-radius-m);
   padding: 0.85rem 1rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -381,11 +381,6 @@
 
 .wa-dark .rf-run-now-output-title {
   color: var(--wa-color-neutral-70);
-}
-
-.wa-dark .rf-run-now-output-panel {
-  background: var(--wa-color-neutral-90);
-  border-color: var(--wa-color-neutral-80);
 }
 
 @media (max-width: 768px) {
