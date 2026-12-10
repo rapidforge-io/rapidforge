@@ -140,7 +140,6 @@ func SetupKV() {
 	}
 	defer database.Close()
 
-	// Create the KeyValueStore table
 	createTableSQL := `CREATE TABLE IF NOT EXISTS KV (
 	"id" INTEGER PRIMARY KEY AUTOINCREMENT,
 	"key" TEXT NOT NULL UNIQUE,

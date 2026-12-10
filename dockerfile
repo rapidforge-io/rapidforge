@@ -43,6 +43,17 @@ WORKDIR /app
 # Copy the binary from the builder stage
 COPY --from=builder /app/bin/rapidforge .
 
+# Scripts and terminals spawned by the app inherit this uid, so a compromised
+# endpoint must not be able to touch the host as root.
+RUN groupadd --system --gid 10001 rapidforge \
+    && useradd --system --uid 10001 --gid rapidforge --home-dir /app rapidforge \
+    && chown -R rapidforge:rapidforge /app
+
+# The embedded lua/mruby interpreters are cosmopolitan APE binaries: they
+# self-extract into $HOME/.ape-*. Without this the app inherits HOME=/root from
+# the entrypoint and every script fails with "Permission denied".
+ENV HOME=/app
+
 # Define a build argument for the port
 ARG PORT=8080
 ENV RF_PORT=:${PORT}

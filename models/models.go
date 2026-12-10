@@ -226,8 +226,6 @@ type PeriodicTask struct {
 	UpdatedAt        time.Time      `json:"updatedAt" db:"updated_at"`
 }
 
-// -----------------------------------------------------------------------------
-
 type WebhookFormData struct {
 	ExitCodes         []string `form:"exitCode[]" binding:"dive"`
 	HTTPResponseCodes []string `form:"httpResponseCode[]" binding:"dive"`
@@ -338,7 +336,6 @@ func (s *Store) InsertPeriodicTaskWithAutoName(blockID int64) (int64, error) {
 		return -1, err
 	}
 
-	// Create program with default name "periodicProgram"
 	programName := "periodicProgram"
 	programQuery := `INSERT INTO programs (name, created_at) VALUES (?, ?)`
 	programCreatedAt := time.Now().UTC()
@@ -355,7 +352,6 @@ func (s *Store) InsertPeriodicTaskWithAutoName(blockID int64) (int64, error) {
 		return -1, err
 	}
 
-	// Create file with default values
 	fileQuery := `INSERT INTO files (program_id, filename, content, created_at) VALUES (?, ?, ?, ?)`
 	fileCreatedAt := time.Now().UTC()
 	_, err = tx.Exec(fileQuery, programID, "main", "", fileCreatedAt)
@@ -365,7 +361,6 @@ func (s *Store) InsertPeriodicTaskWithAutoName(blockID int64) (int64, error) {
 		return -1, err
 	}
 
-	// Determine new periodic task name
 	var maxID int
 	err = tx.QueryRow("SELECT COALESCE(MAX(id), 0) FROM periodic_tasks").Scan(&maxID)
 	if err != nil {
@@ -375,7 +370,6 @@ func (s *Store) InsertPeriodicTaskWithAutoName(blockID int64) (int64, error) {
 	}
 	newTaskName := fmt.Sprintf("periodicTask - %d", maxID+1)
 
-	// Create periodic task
 	periodicTaskQuery := `INSERT INTO periodic_tasks (name, block_id, program_id, cron, next_run_at) VALUES (?, ?, ?, ?, ?)`
 	nextRunAt := time.Now().UTC().Add(5 * time.Minute)
 	cron := "*/5 * * * *" // every 5 minutes
@@ -404,7 +398,6 @@ func (s *Store) InsertWebhookWithAutoName(blockID int64) (int64, error) {
 		return -1, err
 	}
 
-	// Create program with default name "bashProgram"
 	programName := "bashProgram"
 	programQuery := `INSERT INTO programs (name, created_at) VALUES (?, ?)`
 	programCreatedAt := time.Now().UTC()
@@ -421,7 +414,6 @@ func (s *Store) InsertWebhookWithAutoName(blockID int64) (int64, error) {
 		return -1, err
 	}
 
-	// Create file with default values
 	fileQuery := `INSERT INTO files (program_id, filename, content, created_at) VALUES (?, ?, ?, ?)`
 	fileCreatedAt := time.Now().UTC()
 	_, err = tx.Exec(fileQuery, programID, "main", "", fileCreatedAt)
@@ -431,7 +423,6 @@ func (s *Store) InsertWebhookWithAutoName(blockID int64) (int64, error) {
 		return -1, err
 	}
 
-	// Determine new webhook name
 	var maxID int
 	err = tx.QueryRow("SELECT COALESCE(MAX(id), 0) FROM webhooks").Scan(&maxID)
 	if err != nil {
@@ -441,7 +432,6 @@ func (s *Store) InsertWebhookWithAutoName(blockID int64) (int64, error) {
 	}
 	newWebhookName := fmt.Sprintf("webhook - %d", maxID+1)
 
-	// Create webhook
 	webhookQuery := `INSERT INTO webhooks (name, block_id, program_id, path, exit_http_pair) VALUES (?, ?, ?, ?, ?)`
 	uniquePath := fmt.Sprintf("%d-%d", blockID, time.Now().UnixNano())
 	result, err = tx.Exec(webhookQuery, newWebhookName, blockID, programID, uniquePath, "0=200")
@@ -483,7 +473,6 @@ func (s *Store) InsertPageWithAutoName(blockID int64) (int64, error) {
 		"layers": []string{"background", "foreground"},
 	}
 
-	// Create page
 	pageQuery := `INSERT INTO pages (name, path, block_id, canvas_state) VALUES (?, ?,?, ?)`
 	result, err := tx.Exec(pageQuery, newPageName, newPageName, blockID, canvasState)
 	if err != nil {
@@ -551,7 +540,6 @@ func (s *Store) UpdateBlock(id int64, block Block) error {
 	return err
 }
 
-// make it shorter
 func (s *Store) UpdateName(table string, id int64, newName string) (string, error) {
 	var query string
 
@@ -590,7 +578,7 @@ func (s *Store) ListPeriodicTasksByBlockID(blockID int64) ([]PeriodicTask, error
 // ListPagesByBlockID retrieves pages associated with a given block ID.
 func (s *Store) ListPagesByBlockID(blockID int64) ([]Page, error) {
 	var pages []Page
-	query := `SELECT id, name, description, active, protected, block_id, canvas_state, html_output, created_at
+	query := `SELECT id, path, name, description, active, protected, block_id, canvas_state, html_output, created_at
 			  FROM pages
 			  WHERE block_id = ?`
 	err := s.db.Select(&pages, query, blockID)
@@ -636,7 +624,6 @@ type WebHookDetail struct {
 }
 
 func (s *Store) SelectWebhookByPath(path string, verb string) (*WebHookDetail, error) {
-	// Query to fetch the webhook, program, and files
 	query := `
 	SELECT f.content AS "file.content",
            w.id AS "webhook.id",
@@ -672,7 +659,6 @@ func (s *Store) SelectWebhookByPath(path string, verb string) (*WebHookDetail, e
 
 func constructKeyValueFormat(exitCodes, httpResponseCodes []string) string {
 	if len(exitCodes) != len(httpResponseCodes) {
-		// Handle error case where lengths of arrays do not match
 		return ""
 	}
 
@@ -839,17 +825,10 @@ func (s *Store) UpdatePeriodicTaskByFrom(periodicTaskID int64, formData Periodic
 }
 
 func (s *Store) UpdateWebhookPath(id int64, newPath string) (string, error) {
-	// Check if the new path starts with "/webhooks" and remove it if present
 	newPath = strings.TrimPrefix(newPath, "/webhooks")
 	newPath = strings.TrimPrefix(newPath, "webhooks")
 	newPath = strings.TrimPrefix(newPath, "/")
 
-	// Ensure new path starts with "/"
-	// if strings.HasPrefix(newPath, "/") {
-	// 	newPath = "/" + newPath
-	// }
-
-	// Update the webhook path in the database
 	query := `UPDATE webhooks SET path = ? WHERE id = ?`
 	_, err := s.db.Exec(query, newPath, id)
 	if err != nil {
@@ -1030,7 +1009,6 @@ func (s *Store) UpdatePageByID(id int64, pageData PageData) error {
 			updated_at = ?
         WHERE id = ?`
 
-	// Execute the query
 	_, err = s.db.Exec(query,
 		pageData.Title,
 		pageUrl,

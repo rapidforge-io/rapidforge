@@ -164,7 +164,6 @@ func ToMap(data any) map[string]any {
 	result := make(map[string]any)
 	val := reflect.ValueOf(data)
 
-	// Handle pointer to struct
 	if val.Kind() == reflect.Ptr {
 		val = val.Elem()
 	}
@@ -189,7 +188,6 @@ func GetFieldValue(input any, fieldName string) (any, error) {
 		return nil, fmt.Errorf("input is not a struct")
 	}
 
-	// Get the field by name
 	field := val.FieldByName(fieldName)
 
 	if !field.IsValid() {

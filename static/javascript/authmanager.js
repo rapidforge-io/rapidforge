@@ -63,7 +63,7 @@ export class AuthManager {
   addToken(token, isUnsaved = false) {
     const tokenRow = document.createElement('div');
     tokenRow.className = 'token-row';
-    tokenRow.style.cssText = 'display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; background: var(--wa-color-neutral-95); border-radius: var(--wa-border-radius-m);';
+    tokenRow.style.cssText = 'display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; background: var(--wa-color-neutral-fill-quiet); border-radius: var(--wa-border-radius-m);';
     tokenRow.dataset.token = token;
     if (isUnsaved) {
       tokenRow.dataset.unsaved = 'true';

@@ -39,8 +39,16 @@ Then create them in order: block → endpoints → pages (pages reference endpoi
 - Optionally a cronjob to poll an external API on a schedule
 
 **Authenticated API:**
-- Endpoints check HEADER_AUTHORIZATION or a CRED_ credential
+- Set authConfig ({"enabled": true, "tokens": ["..."]}) on the endpoint; callers then need Authorization: Bearer <token>
 - Return appropriate JSON with exitHttpPair mapping exit codes to HTTP statuses
+
+## Reading Existing Work
+
+Before changing or extending something that already exists, read it:
+rapidforge_list_endpoints / rapidforge_get_endpoint,
+rapidforge_list_pages / rapidforge_get_page,
+rapidforge_list_cronjobs / rapidforge_get_cronjob.
+They return the script, settings, auth config, canvas state, and on-fail script.
 
 ## Key Rules
 

@@ -41,7 +41,6 @@ func (s *Store) FetchEventByBlockID(blockID int64, limit int, page int) (*[]Even
 	var events []Event
 	offset := page * limit
 
-	// Update query to include LIMIT and OFFSET for pagination
 	query := `SELECT id, status, created_at, event_type, args, webhook_id, periodic_task_id, logs, block_id
               FROM events
               WHERE block_id = ?
@@ -103,13 +102,10 @@ func (s *Store) FetchEventByID(id int64) (*Event, error) {
 }
 
 func (s *Store) RemoveEventsOlderThanAWeek() (sql.Result, error) {
-	// Calculate the time threshold for one week ago
 	oneWeekAgo := time.Now().AddDate(0, 0, -7)
 
-	// Prepare the SQL query to delete events older than one week
 	query := `DELETE FROM events WHERE created_at < ?`
 
-	// Execute the query
 	result, err := s.db.Exec(query, oneWeekAgo)
 	if err != nil {
 		return nil, err

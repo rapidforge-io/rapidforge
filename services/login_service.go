@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/golang-jwt/jwt"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/rapidforge-io/rapidforge/config"
 	"github.com/rapidforge-io/rapidforge/models"
 )
@@ -71,7 +71,6 @@ func (s *LoginService) Login(username, password string) (string, error) {
 		return "", ErrInvalidUsernameOrPassword
 	}
 
-	// reset the login attempts on successful login
 	delete(s.attempts, username)
 
 	token, err := generateJWT(user)
@@ -98,15 +97,17 @@ func (s *LoginService) LoginWithToken(tokenString string) (*models.User, error) 
 }
 
 func verifyJWT(tokenString string) (int64, error) {
-	claims := &jwt.MapClaims{}
+	claims := jwt.MapClaims{}
 
 	token, err := jwt.ParseWithClaims(tokenString, claims, func(token *jwt.Token) (any, error) {
 		if token.Method != jwt.SigningMethodHS256 {
 			return nil, fmt.Errorf("invalid signing method")
-		} else {
-			return config.Get().JWTSecretKey(), nil
 		}
-	})
+		return config.Get().JWTSecretKey(), nil
+	},
+		// v5 checks exp itself, but only when the claim is present.
+		jwt.WithExpirationRequired(),
+	)
 
 	if err != nil {
 		return 0, err
@@ -116,16 +117,7 @@ func verifyJWT(tokenString string) (int64, error) {
 		return 0, fmt.Errorf("invalid token")
 	}
 
-	if exp, ok := (*claims)["exp"].(float64); ok {
-		expirationTime := time.Unix(int64(exp), 0)
-		if expirationTime.Before(time.Now()) {
-			return 0, fmt.Errorf("token has expired")
-		}
-	} else {
-		return 0, fmt.Errorf("expiration time not found in token")
-	}
-
-	userID, ok := (*claims)["user_id"].(float64)
+	userID, ok := claims["user_id"].(float64)
 	if !ok {
 		return 0, fmt.Errorf("invalid token claims")
 	}

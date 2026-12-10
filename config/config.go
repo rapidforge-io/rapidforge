@@ -58,6 +58,11 @@ func SetEnv(envName string) {
 }
 
 func (c Config) AuthKey() string {
+	// Slicing blindly panicked the whole process on a stored secret shorter than
+	// 10 characters; a short key is still deterministic, just weaker.
+	if len(c.AuthSecretKey) < 10 {
+		return c.AuthSecretKey
+	}
 	return c.AuthSecretKey[0:10]
 }
 
@@ -82,7 +87,6 @@ func (c Config) TLSCert() *tls.Certificate {
 		return nil
 	}
 
-	// Parse the PEM data
 	certBlock, rest := pem.Decode([]byte(c.PemData))
 	if certBlock == nil || certBlock.Type != "CERTIFICATE" {
 		log.Fatalf("Failed to decode PEM block containing the certificate")
