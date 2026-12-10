@@ -32,7 +32,7 @@ var viewsFS embed.FS
 var staticFS embed.FS
 
 var (
-	Version = "0.15.0"
+	Version = "0.16.0"
 	Package = "community"
 )
 
