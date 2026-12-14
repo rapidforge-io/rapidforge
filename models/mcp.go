@@ -173,7 +173,13 @@ func (s *Store) AuthenticateMCPToken(secret string) (*MCPToken, error) {
 	}
 
 	var tokens []MCPToken
-	err := s.db.Select(&tokens, `SELECT * FROM mcp_tokens WHERE token_prefix = ? AND revoked_at IS NULL`, mcpTokenPrefix(secret))
+	// Only tokens created by a current admin are valid, so demoting or removing
+	// the creator immediately revokes access.
+	err := s.db.Select(&tokens, `
+		SELECT mt.* FROM mcp_tokens mt
+		JOIN users u ON u.id = mt.created_by
+		WHERE mt.token_prefix = ? AND mt.revoked_at IS NULL AND u.role = ?`,
+		mcpTokenPrefix(secret), AdminRole)
 	if err != nil {
 		return nil, err
 	}

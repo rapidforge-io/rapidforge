@@ -241,7 +241,7 @@ func setupRoutes(r *gin.Engine, store *models.Store, staticFS embed.FS) {
 	r.GET("/page/:path", pageHandler(store, loginService))
 
 	mcpServer := rapidmcp.NewServer(store)
-	r.Any("/mcp", rapidmcp.BearerAuthMiddleware(store), mcpServer.HandleHTTP)
+	r.Any("/mcp", rapidmcp.EnabledMiddleware(store), rapidmcp.BearerAuthMiddleware(store), mcpServer.HandleHTTP)
 
 	r.GET("/terminal", AuthMiddleware(loginService), AdminOnlyMiddleware(), terminalHandler(store))
 	r.GET("/terminal-view", AuthMiddleware(loginService), AdminOnlyMiddleware(), terminalViewHandler(store))
@@ -338,6 +338,7 @@ func setupRoutes(r *gin.Engine, store *models.Store, staticFS embed.FS) {
 	r.GET("/info", cors.New(corsConfig), AuthMiddleware(loginService), infoHandler())
 	r.GET("/settings/mcp", cors.New(corsConfig), AuthMiddleware(loginService), AdminOnlyMiddleware(), mcpSettingsHandler(store))
 	r.POST("/settings/mcp/tokens", cors.New(corsConfig), AuthMiddleware(loginService), AdminOnlyMiddleware(), createMCPTokenHandler(store))
+	r.POST("/settings/mcp/toggle", cors.New(corsConfig), AuthMiddleware(loginService), AdminOnlyMiddleware(), toggleMCPHandler(store))
 	r.POST("/settings/mcp/tokens/:id/revoke", cors.New(corsConfig), AuthMiddleware(loginService), AdminOnlyMiddleware(), revokeMCPTokenHandler(store))
 	r.POST("/feedback", cors.New(corsConfig), TimeoutMiddleware(), AuthMiddleware(loginService), feedbackHandler())
 	r.DELETE("/delete/:type/:id", cors.New(corsConfig), TimeoutMiddleware(), AuthMiddleware(loginService), deleteHandler(store))

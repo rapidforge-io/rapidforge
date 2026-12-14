@@ -639,7 +639,23 @@ func mcpSettingsHandler(store *models.Store) gin.HandlerFunc {
 			"newToken":    "",
 			"baseUrl":     config.BaseUrl(),
 			"scopes":      models.DefaultMCPScopes,
+			"enabled":     store.IsMCPEnabled(),
 		})
+	}
+}
+
+func toggleMCPHandler(store *models.Store) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if err := store.SetMCPEnabled(c.PostForm("enabled") == "true"); err != nil {
+			c.HTML(http.StatusInternalServerError, "error", gin.H{
+				"currentUser": getCurrentUser(c),
+				"error":       err.Error(),
+			})
+			return
+		}
+
+		c.Header("HX-Redirect", "/settings/mcp")
+		c.Redirect(http.StatusFound, "/settings/mcp")
 	}
 }
 
@@ -675,6 +691,7 @@ func createMCPTokenHandler(store *models.Store) gin.HandlerFunc {
 			"newToken":    result.Secret,
 			"baseUrl":     config.BaseUrl(),
 			"scopes":      models.DefaultMCPScopes,
+			"enabled":     store.IsMCPEnabled(),
 		})
 	}
 }
