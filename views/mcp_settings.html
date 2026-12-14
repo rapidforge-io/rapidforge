@@ -7,6 +7,13 @@
     </p>
   </div>
 
+  {{if not .enabled}}
+  <wa-callout variant="warning" class="mb-4">
+    <wa-icon slot="icon" name="pause-circle"></wa-icon>
+    <strong>MCP is disabled.</strong> The endpoint at {{.baseUrl}}/mcp returns 503 until you enable it. Existing tokens stay stored but cannot connect.
+  </wa-callout>
+  {{end}}
+
   {{if .newToken}}
   <wa-callout variant="success" class="mb-4">
     <wa-icon slot="icon" name="check2-circle"></wa-icon>
@@ -20,9 +27,43 @@
   {{end}}
 
   <div class="columns">
+    <div class="column is-full">
+      <wa-card style="width: 100%">
+        <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap" style="gap: 0.75rem;">
+          <div>
+            <h2 class="title is-5 mb-1">
+              MCP Server
+              {{if .enabled}}
+              <wa-badge variant="success" pill class="ml-2">Enabled</wa-badge>
+              {{else}}
+              <wa-badge variant="danger" pill class="ml-2">Disabled</wa-badge>
+              {{end}}
+            </h2>
+            {{if .enabled}}
+            <p>Enabled: AI tools can connect to the endpoint below with a token.</p>
+            {{else}}
+            <p>Disabled: the MCP endpoint answers 503 until you enable it.</p>
+            {{end}}
+          </div>
+          <form method="POST" action="/settings/mcp/toggle">
+            <input type="hidden" name="enabled" value="{{if .enabled}}false{{else}}true{{end}}">
+            <wa-button type="submit" variant="{{if .enabled}}danger{{else}}brand{{end}}">
+              <wa-icon slot="start" aria-hidden="true" name="{{if .enabled}}pause-circle{{else}}play-circle{{end}}"></wa-icon>
+              {{if .enabled}}Disable MCP{{else}}Enable MCP{{end}}
+            </wa-button>
+          </form>
+        </div>
+      </wa-card>
+    </div>
+  </div>
+
+  <div class="columns">
     <div class="column is-half">
       <wa-card style="width: 100%">
         <h2 class="title is-5">Create Token</h2>
+        {{if not .enabled}}
+        <p class="mb-2 has-text-grey is-size-7">Tokens can be created now but only work after MCP is enabled.</p>
+        {{end}}
         <form method="POST" action="/settings/mcp/tokens">
           <wa-input name="name" label="Token name" value="AI tool"></wa-input>
 

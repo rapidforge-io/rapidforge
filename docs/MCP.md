@@ -22,12 +22,15 @@ clients authenticate with bearer tokens because they run outside the browser.
 
 1. Log in as an admin.
 2. Open `Settings -> MCP`.
-3. Create a token.
-4. Copy the token immediately. RapidForge only shows it once.
-5. Configure your AI tool with the `/mcp` URL and bearer token.
+3. Enable the MCP server with the Enable MCP button. While it is disabled,
+   `/mcp` answers `503` with `{"error":"MCP server is disabled"}`.
+4. Create a token.
+5. Copy the token immediately. RapidForge only shows it once.
+6. Configure your AI tool with the `/mcp` URL and bearer token.
 
 RapidForge stores only a hash of the token. Existing tokens can be revoked from
-the same screen.
+the same screen. Only `/mcp` requests with a token created by a current admin
+are accepted; demoting or deleting that admin invalidates their tokens.
 
 ## Tools
 
